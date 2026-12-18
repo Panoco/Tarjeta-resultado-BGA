@@ -1,840 +1,938 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BGA Result Card Studio</title>
+
+    <!-- Tipografías: Outfit (títulos y marcadores) + Inter (interfaz y detalles) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Fuentes Google: Inter y Outfit -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-        }
-        .font-heading {
-            font-family: 'Outfit', 'Inter', sans-serif;
-        }
-        .canvas-stage {
-            background-image:
-                radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-            background-size: 20px 20px;
-        }
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateY(10px) scale(0.97); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .toast-enter {
-            animation: toastIn 0.2s ease-out forwards;
-        }
-    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['Outfit', 'Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
 </head>
-<body class="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+<body class="min-h-screen bg-[#090d16] text-slate-100 font-sans antialiased selection:bg-amber-400/30 selection:text-amber-200">
+    <!-- Fondo ambiental sutil para la interfaz -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-[28rem] h-[28rem] bg-indigo-500/10 rounded-full blur-3xl"></div>
+    </div>
 
-    <!-- Notificaciones Toast flotantes -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+    <!-- Contenedor principal -->
+    <main class="min-h-screen max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex items-center">
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
 
-    <!-- Contenido principal: 2 columnas minimalistas -->
-    <main class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-
-        <!-- COLUMNA IZQUIERDA: Panel compacto de entrada y acciones -->
-        <section class="lg:col-span-5 xl:col-span-4 space-y-5">
-            <!-- Título discreto -->
-            <div class="flex items-center gap-3 px-1">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 18.75h-9m9 0a3 3 0 013 3h-15a3 3 0 013-3m9 0v-3.375c0-.621-.503-1.125-1.125-1.125h-.871M7.5 18.75v-3.375c0-.621.504-1.125 1.125-1.125h.872m5.007 0H9.497m5.007 0a7.454 7.454 0 01-.982-3.172M9.497 14.25a7.454 7.454 0 00.981-3.172M5.25 4.236c-.982.143-1.954.317-2.916.52A6.003 6.003 0 007.73 9.728M5.25 4.236V4.5c0 2.108.966 3.99 2.48 5.228M5.25 4.236V2.721C7.456 2.41 9.71 2.25 12 2.25c2.291 0 4.545.16 6.75.47v1.516M7.73 9.728a6.726 6.726 0 002.748 1.35m8.272-6.842V4.5c0 2.108-.966 3.99-2.48 5.228m2.48-5.492a46.32 46.32 0 012.916.52 6.003 6.003 0 01-5.395 4.972m0 0a6.726 6.726 0 01-2.749 1.35m0 0a6.772 6.772 0 01-3.044 0" />
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white font-heading leading-tight">BGA Result Card Studio</h1>
-                    <p class="text-xs text-slate-400">Tarjetas de resultados de Board Game Arena</p>
-                </div>
-            </div>
-
-            <!-- Tarjeta de entrada y botones -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
-                <div class="flex items-center justify-between gap-2">
-                    <label for="raw-input" class="text-xs font-semibold uppercase tracking-wider text-amber-400">
-                        Resultado de la partida
-                    </label>
-                    <button id="clear-btn" type="button" class="text-xs text-slate-400 hover:text-slate-200 px-2 py-1 rounded-lg hover:bg-slate-800/80 transition">
-                        Limpiar
-                    </button>
-                </div>
-
-                <textarea id="raw-input" rows="7" placeholder="Ark Nova:&#10;1º - Kosti1983 - 122&#10;2º - Panoco - 82&#10;3º - Andereando - 62" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 outline-none p-3.5 text-sm font-mono text-slate-100 placeholder:text-slate-600 resize-y transition leading-relaxed"></textarea>
-
-                <!-- Botones principales de acción -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3 pt-1">
-                    <button id="download-btn" type="button" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition active:scale-[0.99]">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            <!-- Panel izquierdo: Controles compactos -->
+            <section class="lg:col-span-4 space-y-5">
+                <!-- Cabecera discreta -->
+                <header class="flex items-center gap-3 px-1">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+                        <svg class="w-5 h-5 text-slate-950" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
                         </svg>
-                        Descargar PNG
-                    </button>
-                    <button id="copy-btn" type="button" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 transition active:scale-[0.99]">
-                        <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 7.5V6.108c0-1.135.845-2.098 1.976-2.192.373-.03.748-.057 1.123-.08M15.75 18H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08M15.75 18.75v-1.875a3.375 3.375 0 00-3.375-3.375h-1.5a1.125 1.125 0 01-1.125-1.125v-1.5A3.375 3.375 0 006.375 7.5H5.25m11.9-3.664A2.251 2.251 0 0015 2.25h-1.5a2.251 2.251 0 00-2.15 1.586m5.8 0c.065.21.1.433.1.664v.75h-6V4.5c0-.231.035-.454.1-.664M6.75 7.5H4.875c-.621 0-1.125.504-1.125 1.125v12c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V16.5a9 9 0 00-9-9z" />
-                        </svg>
-                        Copiar imagen
-                    </button>
-                </div>
-            </div>
-        </section>
+                    </div>
+                    <div>
+                        <h1 class="font-display text-lg font-bold tracking-tight text-white leading-tight">
+                            BGA Result Card
+                        </h1>
+                        <p class="text-xs text-slate-400">
+                            Pega el resultado y descarga la tarjeta
+                        </p>
+                    </div>
+                </header>
 
-        <!-- COLUMNA DERECHA: Vista previa en tiempo real -->
-        <section class="lg:col-span-7 xl:col-span-8 lg:sticky lg:top-8">
-            <div class="canvas-stage rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4 sm:p-6 shadow-2xl flex items-center justify-center overflow-hidden">
-                <canvas id="result-canvas" class="max-w-full h-auto rounded-xl shadow-2xl"></canvas>
-            </div>
-        </section>
+                <!-- Tarjeta de entrada -->
+                <div class="bg-slate-900/80 backdrop-blur-md border border-slate-800/90 rounded-2xl p-5 shadow-2xl space-y-4">
+                    <!-- Fila superior: Etiqueta + Limpiar -->
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="raw-input" class="text-xs font-semibold uppercase tracking-wider text-amber-400">
+                            Resultado de la partida
+                        </label>
+                        <button
+                            id="clear-btn"
+                            type="button"
+                            class="text-xs font-medium text-slate-400 hover:text-slate-100 px-2.5 py-1 rounded-lg hover:bg-slate-800 transition cursor-pointer"
+                        >
+                            Limpiar
+                        </button>
+                    </div>
+
+                    <!-- Área de texto para pegar desde BGA -->
+                    <textarea
+                        id="raw-input"
+                        rows="6"
+                        spellcheck="false"
+                        placeholder="Ark Nova:&#10;1º - Kosti1983 - 122&#10;2º - Panoco - 82&#10;3º - Andereando - 62"
+                        class="w-full rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400/70 focus:ring-2 focus:ring-amber-400/20 outline-none p-3.5 text-sm font-mono text-slate-100 placeholder:text-slate-600 resize-y transition leading-relaxed"
+                    ></textarea>
+
+                    <!-- Fila dedicada para la fecha -->
+                    <div class="flex items-center justify-between gap-3 pt-1 border-t border-slate-800/80">
+                        <label for="date-input" class="text-xs font-medium text-slate-400 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            Fecha
+                        </label>
+                        <input
+                            id="date-input"
+                            type="date"
+                            aria-label="Fecha de la partida"
+                            class="rounded-xl bg-slate-950/90 border border-slate-800 focus:border-amber-400/70 focus:ring-2 focus:ring-amber-400/20 outline-none px-3 py-1.5 text-xs font-medium text-slate-200 transition [color-scheme:dark]"
+                        />
+                    </div>
+
+                    <!-- Botones de exportación -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
+                        <button
+                            id="download-btn"
+                            type="button"
+                            class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-semibold text-sm shadow-lg shadow-amber-500/15 active:scale-[0.99] transition cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            Descargar PNG
+                        </button>
+
+                        <button
+                            id="copy-btn"
+                            type="button"
+                            class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700/90 border border-slate-700/80 text-slate-100 font-medium text-sm active:scale-[0.99] transition cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            Copiar imagen
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panel derecho: Vista previa en tiempo real -->
+            <section class="lg:col-span-8 flex items-center justify-center">
+                <div class="w-full lg:min-h-[640px] rounded-3xl bg-slate-900/50 border border-slate-800/80 p-3 sm:p-6 shadow-2xl flex items-center justify-center">
+                    <div class="w-full max-w-[800px] rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
+                        <canvas
+                            id="result-canvas"
+                            class="block w-full h-auto"
+                            aria-label="Vista previa de la tarjeta de resultado"
+                        ></canvas>
+                    </div>
+                </div>
+            </section>
+
+        </div>
     </main>
+
+    <!-- Contenedor de notificaciones flotantes (sin alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
         (() => {
-        'use strict';
+            'use strict';
 
-        /**
-         * ============================================================================
-         * CONFIGURACIÓN Y ESTADO GLOBAL
-         * ============================================================================
-         */
-        const DEFAULT_INPUT = [
-            'Ark Nova:',
-            '1º - Kosti1983 - 122',
-            '2º - Panoco - 82',
-            '3º - Andereando - 62'
-        ].join('\n');
+            // =========================================================================
+            // CONFIGURACIÓN Y ESTADO
+            // =========================================================================
+            const CARD_WIDTH = 800;
+            const IMAGE_EXTENSIONS = ['png', 'jpg', 'webp', 'jpeg'];
 
-        const CARD_WIDTH = 800;
-        const BG_EXTENSIONS = ['png', 'jpg', 'webp', 'jpeg'];
-        const AVATAR_EXTENSIONS = ['png', 'jpg', 'webp', 'jpeg'];
+            const DEFAULT_INPUT = [
+                'Ark Nova:',
+                '1º - Kosti1983 - 122',
+                '2º - Panoco - 82',
+                '3º - Andereando - 62'
+            ].join('\n');
 
-        const AVATAR_PALETTE = [
-            ['#f59e0b', '#d97706'],
-            ['#10b981', '#059669'],
-            ['#3b82f6', '#2563eb'],
-            ['#8b5cf6', '#7c3aed'],
-            ['#ec4899', '#db2777'],
-            ['#06b6d4', '#0891b2'],
-            ['#f43f5e', '#e11d48'],
-            ['#84cc16', '#65a30d']
-        ];
+            // Paleta determinista para avatares de respaldo (cuando no existe archivo en ./avatares/)
+            const AVATAR_PALETTES = [
+                ['#3b82f6', '#1d4ed8'],
+                ['#10b981', '#047857'],
+                ['#8b5cf6', '#6d28d9'],
+                ['#f43f5e', '#be123c'],
+                ['#06b6d4', '#0e7490'],
+                ['#f97316', '#c2410c'],
+                ['#ec4899', '#be185d'],
+                ['#14b8a6', '#0f766e']
+            ];
 
-        const state = {
-            gameName: '',
-            gameSlug: '',
-            players: [],
-            bgCache: {},
-            avatarCache: {},
-            renderVersion: 0
-        };
-
-        // Referencias DOM (inicializadas de forma segura en initApp)
-        let resultCanvas = null;
-        let ctx = null;
-        let rawInput = null;
-        let toastContainer = null;
-
-        /**
-         * ============================================================================
-         * UTILIDADES DE FECHA, NORMALIZACIÓN, COLORES Y NOTIFICACIONES
-         * ============================================================================
-         */
-        function showToast(message, type = 'info') {
-            const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200',
-                info: 'bg-slate-900/95 border-slate-700 text-slate-200'
+            const state = {
+                gameName: '',
+                gameSlug: '',
+                players: [],
+                selectedDate: '',
+                bgCache: {},
+                avatarCache: {},
+                renderVersion: 0
             };
-            toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-xl border text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md ${styles[type] || styles.info}`;
-            toast.textContent = message;
-            toastContainer.appendChild(toast);
 
-            setTimeout(() => {
-                toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(6px)';
-                setTimeout(() => toast.remove(), 260);
-            }, 2600);
-        }
+            let resultCanvas = null;
+            let ctx = null;
+            let rawInput = null;
+            let dateInput = null;
+            let toastContainer = null;
 
-        function getTodayDisplay() {
-            const now = new Date();
-            const d = String(now.getDate()).padStart(2, '0');
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const y = now.getFullYear();
-            return `${d}/${m}/${y}`;
-        }
-
-        function getTodaySlug() {
-            const now = new Date();
-            const d = String(now.getDate()).padStart(2, '0');
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const y = now.getFullYear();
-            return `${y}-${m}-${d}`;
-        }
-
-        /**
-         * Normaliza el nombre del juego para buscar ./fondos/{slug}.ext
-         * Ej: "Ark Nova" -> "arknova", "7 Wonders: Duel" -> "7wondersduel"
-         */
-        function normalizeGameSlug(name) {
-            return (name || '')
-                .normalize('NFD')
-                .replace(/[\u0300-\u036f]/g, '')
-                .toLowerCase()
-                .replace(/[^a-z0-9]/g, '');
-        }
-
-        /**
-         * Hash determinista para asignar siempre el mismo color al mismo nick
-         */
-        function getPlayerColors(nick) {
-            let hash = 0;
-            const str = (nick || '').toLowerCase();
-            for (let i = 0; i < str.length; i++) {
-                hash = str.charCodeAt(i) + ((hash << 5) - hash);
-            }
-            const idx = Math.abs(hash) % AVATAR_PALETTE.length;
-            return AVATAR_PALETTE[idx];
-        }
-
-        /**
-         * Iniciales legibles para el avatar por defecto
-         */
-        function getInitials(nick) {
-            const clean = (nick || '').trim();
-            if (!clean) return '?';
-            const parts = clean.split(/[\s_-]+/).filter(Boolean);
-            if (parts.length >= 2) {
-                return (parts[0][0] + parts[1][0]).toUpperCase();
-            }
-            return clean.slice(0, 2).toUpperCase();
-        }
-
-        /**
-         * ============================================================================
-         * PARSER DE RESULTADOS DE BOARD GAME ARENA
-         * ============================================================================
-         */
-        function parseBGAResult(text) {
-            const lines = (text || '')
-                .split(/\r?\n/)
-                .map(l => l.trim())
-                .filter(Boolean);
-
-            if (lines.length === 0) {
-                return { gameName: '', gameSlug: '', players: [] };
+            // =========================================================================
+            // UTILIDADES DE TEXTO, FECHAS Y RUTAS
+            // =========================================================================
+            function getTodaySlug() {
+                const now = new Date();
+                const d = String(now.getDate()).padStart(2, '0');
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const y = now.getFullYear();
+                return `${y}-${m}-${d}`;
             }
 
-            let gameName = '';
-            const players = [];
-
-            // Regex principal: "1º - Kosti1983 - 122" (soporta º, °, ., #, guiones varios y puntos negativos)
-            const playerRegex = /^#?(\d+)\s*[º°ª\.\)]?\s*[-–—]\s*(.+?)\s*[-–—]\s*(-?\d+(?:[.,]\d+)?)\s*(?:pts?|puntos?)?$/i;
-
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-                const match = line.match(playerRegex);
-
-                if (match) {
-                    const rank = parseInt(match[1], 10);
-                    const name = match[2].trim();
-                    const score = match[3].trim();
-                    players.push({ rank, name, score });
-                } else if (!gameName) {
-                    // Primera línea no-jugador: tomar el texto antes de ":" si existe
-                    const colonIndex = line.indexOf(':');
-                    gameName = colonIndex !== -1 ? line.slice(0, colonIndex).trim() : line.trim();
+            function getSelectedDateDisplay() {
+                const val = (state.selectedDate || '').trim();
+                if (!val) return '';
+                const parts = val.split('-');
+                if (parts.length === 3) {
+                    return `${parts[2]}/${parts[1]}/${parts[0]}`;
                 }
+                return val;
             }
 
-            return {
-                gameName: gameName || 'Board Game Arena',
-                gameSlug: normalizeGameSlug(gameName),
-                players
-            };
-        }
+            function getSelectedDateSlug() {
+                const val = (state.selectedDate || '').trim();
+                return /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : getTodaySlug();
+            }
 
-        /**
-         * ============================================================================
-         * CARGA DE IMÁGENES ESTÁTICAS CON CACHÉ EN MEMORIA
-         * ============================================================================
-         */
-        function loadImage(url) {
-            return new Promise((resolve) => {
-                const img = new Image();
-                img.onload = () => resolve(img);
-                img.onerror = () => resolve(null);
-                img.src = url;
-            });
-        }
+            /**
+             * Normaliza el nombre del juego para buscar en ./fondos/{slug}.{ext}
+             * Ejemplo: "Ark Nova" -> "arknova"
+             */
+            function slugifyGameName(name) {
+                return (name || '')
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]/g, '');
+            }
 
-        async function loadFirstAvailableImage(urls) {
-            for (const url of urls) {
-                const img = await loadImage(url);
-                if (img && img.naturalWidth > 0) {
-                    return { img, path: url };
+            function hashString(str) {
+                let hash = 0;
+                for (let i = 0; i < str.length; i++) {
+                    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                    hash |= 0;
                 }
-            }
-            return null;
-        }
-
-        /**
-         * Carga el fondo del juego desde ./fondos/{slug}.{ext}
-         */
-        async function ensureBackgroundLoaded(slug, version) {
-            if (!slug) return;
-            if (state.bgCache[slug]) return;
-
-            state.bgCache[slug] = {
-                status: 'loading',
-                img: null,
-                path: `fondos/${slug}.png`
-            };
-
-            const candidates = BG_EXTENSIONS.map(ext => `./fondos/${slug}.${ext}`);
-            const found = await loadFirstAvailableImage(candidates);
-
-            if (found) {
-                state.bgCache[slug] = {
-                    status: 'loaded',
-                    img: found.img,
-                    path: found.path
-                };
-            } else {
-                state.bgCache[slug] = {
-                    status: 'missing',
-                    img: null,
-                    path: `fondos/${slug}.png`
-                };
+                return Math.abs(hash);
             }
 
-            if (state.gameSlug === slug || version === state.renderVersion) {
-                renderCanvas();
-            }
-        }
-
-        /**
-         * Carga el avatar de un jugador desde ./avatares/{nick}.{ext}
-         * Prueba primero el nick exacto y, si contiene mayúsculas, también en minúsculas
-         */
-        async function ensureAvatarLoaded(nick, version) {
-            const cleanNick = (nick || '').trim();
-            if (!cleanNick) return;
-
-            if (state.avatarCache[cleanNick]) return;
-
-            state.avatarCache[cleanNick] = {
-                status: 'loading',
-                img: null,
-                path: `avatares/${cleanNick}.png`
-            };
-
-            const candidates = [];
-            const encodedExact = encodeURIComponent(cleanNick);
-            AVATAR_EXTENSIONS.forEach(ext => candidates.push(`./avatares/${encodedExact}.${ext}`));
-
-            const lowerNick = cleanNick.toLowerCase();
-            if (lowerNick !== cleanNick) {
-                const encodedLower = encodeURIComponent(lowerNick);
-                AVATAR_EXTENSIONS.forEach(ext => candidates.push(`./avatares/${encodedLower}.${ext}`));
+            function getInitials(nick) {
+                const clean = (nick || '?').trim();
+                if (!clean) return '?';
+                const parts = clean.split(/[\s._-]+/).filter(Boolean);
+                if (parts.length >= 2) {
+                    return (parts[0][0] + parts[1][0]).toUpperCase();
+                }
+                return clean.slice(0, 2).toUpperCase();
             }
 
-            const found = await loadFirstAvailableImage(candidates);
+            // =========================================================================
+            // PARSER DE RESULTADOS DE BOARD GAME ARENA
+            // =========================================================================
+            function parseBgaText(text) {
+                const lines = (text || '')
+                    .split(/\r?\n/)
+                    .map((line) => line.trim())
+                    .filter(Boolean);
 
-            if (found) {
-                state.avatarCache[cleanNick] = {
-                    status: 'loaded',
-                    img: found.img,
-                    path: decodeURIComponent(found.path)
-                };
-            } else {
-                state.avatarCache[cleanNick] = {
-                    status: 'missing',
-                    img: null,
-                    path: `avatares/${cleanNick}.png`
-                };
-            }
+                let gameName = '';
+                const players = [];
 
-            if (version === state.renderVersion || state.players.some(p => p.name === cleanNick)) {
-                renderCanvas();
-            }
-        }
+                for (const line of lines) {
+                    // Línea de jugador: "1º - Kosti1983 - 122" (tolera °, º, ., guiones largos, decimales o negativos)
+                    const playerMatch = line.match(
+                        /^(\d+)\s*[º°ª.]?\s*[-–—]\s*(.+?)\s*[-–—]\s*([-+]?\d+(?:[.,]\d+)?)\s*(?:pts?|puntos?)?$/i
+                    );
 
-        /**
-         * ============================================================================
-         * UTILIDADES DE DIBUJO EN CANVAS
-         * ============================================================================
-         */
-        function drawRoundedRect(context, x, y, w, h, r) {
-            const radius = Math.min(r, w / 2, h / 2);
-            context.beginPath();
-            context.moveTo(x + radius, y);
-            context.arcTo(x + w, y, x + w, y + h, radius);
-            context.arcTo(x + w, y + h, x, y + h, radius);
-            context.arcTo(x, y + h, x, y, radius);
-            context.arcTo(x, y, x + w, y, radius);
-            context.closePath();
-        }
-
-        function drawImageCover(context, img, x, y, w, h) {
-            const imgRatio = img.naturalWidth / img.naturalHeight;
-            const targetRatio = w / h;
-            let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
-
-            if (imgRatio > targetRatio) {
-                sw = img.naturalHeight * targetRatio;
-                sx = (img.naturalWidth - sw) / 2;
-            } else {
-                sh = img.naturalWidth / targetRatio;
-                sy = (img.naturalHeight - sh) / 2;
-            }
-            context.drawImage(img, sx, sy, sw, sh, x, y, w, h);
-        }
-
-        /**
-         * Fondo vectorial gris neutro con retícula hexagonal (respaldo cuando no hay imagen en ./fondos/)
-         */
-        function drawNeutralVectorBackground(context, W, H) {
-            // Degradado base grafito/pizarra neutro
-            const bgGrad = context.createLinearGradient(0, 0, W, H);
-            bgGrad.addColorStop(0, '#1e242d');
-            bgGrad.addColorStop(0.5, '#171c24');
-            bgGrad.addColorStop(1, '#11151b');
-            context.fillStyle = bgGrad;
-            context.fillRect(0, 0, W, H);
-
-            // Halo suave superior
-            const glow = context.createRadialGradient(W * 0.25, H * 0.15, 20, W * 0.25, H * 0.15, W * 0.7);
-            glow.addColorStop(0, 'rgba(148, 163, 184, 0.12)');
-            glow.addColorStop(1, 'rgba(148, 163, 184, 0)');
-            context.fillStyle = glow;
-            context.fillRect(0, 0, W, H);
-
-            // Retícula hexagonal sutil
-            const r = 34;
-            const dx = r * 1.5;
-            const dy = r * Math.sqrt(3);
-
-            context.save();
-            context.strokeStyle = 'rgba(203, 213, 225, 0.055)';
-            context.lineWidth = 1.2;
-
-            for (let col = -1; col < Math.ceil(W / dx) + 2; col++) {
-                for (let row = -1; row < Math.ceil(H / dy) + 2; row++) {
-                    const cx = col * dx;
-                    const cy = row * dy + (col % 2 === 0 ? 0 : dy / 2);
-
-                    context.beginPath();
-                    for (let side = 0; side < 6; side++) {
-                        const angle = (Math.PI / 3) * side;
-                        const px = cx + r * Math.cos(angle);
-                        const py = cy + r * Math.sin(angle);
-                        if (side === 0) context.moveTo(px, py);
-                        else context.lineTo(px, py);
+                    if (playerMatch) {
+                        const rankNum = parseInt(playerMatch[1], 10);
+                        const name = playerMatch[2].trim();
+                        const score = playerMatch[3].trim();
+                        players.push({
+                            rank: isNaN(rankNum) ? players.length + 1 : rankNum,
+                            rankLabel: `${isNaN(rankNum) ? players.length + 1 : rankNum}º`,
+                            name,
+                            score
+                        });
+                        continue;
                     }
-                    context.closePath();
-                    context.stroke();
-                }
-            }
 
-            // Acentos geométricos diagonales muy discretos
-            context.strokeStyle = 'rgba(255, 255, 255, 0.03)';
-            context.lineWidth = 2;
-            context.beginPath();
-            context.moveTo(W * 0.65, 0);
-            context.lineTo(W, H * 0.45);
-            context.moveTo(W * 0.78, 0);
-            context.lineTo(W, H * 0.28);
-            context.stroke();
-            context.restore();
-        }
-
-        function getRankBadgeStyle(rank) {
-            if (rank === 1) {
-                return {
-                    bg: ['#fbbf24', '#d97706'],
-                    text: '#0f172a',
-                    rowBorder: 'rgba(251, 191, 36, 0.45)',
-                    rowBg: 'rgba(30, 41, 59, 0.76)',
-                    scoreColor: '#fcd34d'
-                };
-            }
-            if (rank === 2) {
-                return {
-                    bg: ['#e2e8f0', '#94a3b8'],
-                    text: '#0f172a',
-                    rowBorder: 'rgba(203, 213, 225, 0.28)',
-                    rowBg: 'rgba(15, 23, 42, 0.72)',
-                    scoreColor: '#f1f5f9'
-                };
-            }
-            if (rank === 3) {
-                return {
-                    bg: ['#fb923c', '#c2410c'],
-                    text: '#0f172a',
-                    rowBorder: 'rgba(251, 146, 60, 0.30)',
-                    rowBg: 'rgba(15, 23, 42, 0.72)',
-                    scoreColor: '#fdba74'
-                };
-            }
-            return {
-                bg: ['#334155', '#1e293b'],
-                text: '#e2e8f0',
-                rowBorder: 'rgba(148, 163, 184, 0.16)',
-                rowBg: 'rgba(15, 23, 42, 0.68)',
-                scoreColor: '#e2e8f0'
-            };
-        }
-
-        /**
-         * ============================================================================
-         * MOTOR DE RENDERIZADO EN CANVAS (800px FIJO × ALTO ADAPTATIVO)
-         * ============================================================================
-         */
-        function renderCanvas() {
-            if (!resultCanvas || !ctx) return;
-
-            const W = CARD_WIDTH;
-            const players = state.players;
-            const playerCount = players.length;
-
-            // Medidas adaptativas según número de jugadores
-            const padX = 44;
-            const headerTop = 44;
-            const headerHeight = 98;
-            const rowHeight = 76;
-            const rowGap = 14;
-            const footerHeight = 56;
-
-            const listHeight = playerCount > 0
-                ? playerCount * rowHeight + (playerCount - 1) * rowGap
-                : 110;
-
-            const H = headerTop + headerHeight + listHeight + footerHeight;
-
-            if (resultCanvas.width !== W || resultCanvas.height !== H) {
-                resultCanvas.width = W;
-                resultCanvas.height = H;
-            }
-
-            ctx.clearRect(0, 0, W, H);
-
-            // 1. Fondo: imagen del juego o fondo vectorial gris neutro
-            const bgEntry = state.gameSlug ? state.bgCache[state.gameSlug] : null;
-            if (bgEntry && bgEntry.status === 'loaded' && bgEntry.img) {
-                drawImageCover(ctx, bgEntry.img, 0, 0, W, H);
-
-                // Capa oscura elegante para asegurar máxima legibilidad del texto
-                const overlay = ctx.createLinearGradient(0, 0, 0, H);
-                overlay.addColorStop(0, 'rgba(9, 13, 22, 0.76)');
-                overlay.addColorStop(0.5, 'rgba(9, 13, 22, 0.68)');
-                overlay.addColorStop(1, 'rgba(9, 13, 22, 0.86)');
-                ctx.fillStyle = overlay;
-                ctx.fillRect(0, 0, W, H);
-            } else {
-                drawNeutralVectorBackground(ctx, W, H);
-            }
-
-            // Marco interior sutil
-            ctx.save();
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.10)';
-            ctx.lineWidth = 2;
-            drawRoundedRect(ctx, 12, 12, W - 24, H - 24, 18);
-            ctx.stroke();
-            ctx.restore();
-
-            // 2. Cabecera: etiqueta superior + nombre del juego
-            ctx.save();
-            // Barra decorativa dorada a la izquierda del título
-            const accentGrad = ctx.createLinearGradient(padX, headerTop, padX, headerTop + 66);
-            accentGrad.addColorStop(0, '#fbbf24');
-            accentGrad.addColorStop(1, '#f97316');
-            ctx.fillStyle = accentGrad;
-            drawRoundedRect(ctx, padX, headerTop + 4, 6, 62, 3);
-            ctx.fill();
-
-            // Subtítulo discreto
-            ctx.font = '700 12px "Inter", sans-serif';
-            ctx.fillStyle = 'rgba(251, 191, 36, 0.92)';
-            ctx.textBaseline = 'top';
-            ctx.fillText('BOARD GAME ARENA  •  RESULTADO DE PARTIDA', padX + 20, headerTop + 4);
-
-            // Nombre del juego (ajuste automático de tamaño si es muy largo)
-            const titleText = state.gameName || 'Pega un resultado de BGA';
-            let titleFontSize = 40;
-            const maxTitleWidth = W - (padX * 2) - 24;
-            ctx.font = `900 ${titleFontSize}px "Outfit", "Inter", sans-serif`;
-            while (ctx.measureText(titleText).width > maxTitleWidth && titleFontSize > 22) {
-                titleFontSize -= 2;
-                ctx.font = `900 ${titleFontSize}px "Outfit", "Inter", sans-serif`;
-            }
-
-            ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-            ctx.shadowBlur = 12;
-            ctx.shadowOffsetY = 3;
-            ctx.fillText(titleText, padX + 20, headerTop + 24);
-            ctx.restore();
-
-            // 3. Lista de jugadores
-            const listStartY = headerTop + headerHeight;
-
-            if (playerCount === 0) {
-                ctx.save();
-                drawRoundedRect(ctx, padX, listStartY, W - padX * 2, 96, 16);
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
-                ctx.lineWidth = 1.5;
-                ctx.stroke();
-
-                ctx.font = '500 16px "Inter", sans-serif';
-                ctx.fillStyle = 'rgba(203, 213, 225, 0.75)';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('Pega el resultado en el panel izquierdo para generar la tarjeta', W / 2, listStartY + 48);
-                ctx.restore();
-            } else {
-                players.forEach((player, idx) => {
-                    const y = listStartY + idx * (rowHeight + rowGap);
-                    const rowW = W - padX * 2;
-                    const style = getRankBadgeStyle(player.rank);
-
-                    ctx.save();
-
-                    // Fondo de fila con estilo cristal oscuro
-                    drawRoundedRect(ctx, padX, y, rowW, rowHeight, 16);
-                    ctx.fillStyle = style.rowBg;
-                    ctx.fill();
-
-                    ctx.strokeStyle = style.rowBorder;
-                    ctx.lineWidth = player.rank === 1 ? 2 : 1.25;
-                    ctx.stroke();
-
-                    // Insignia de posición (1º, 2º, 3º...)
-                    const badgeW = 46;
-                    const badgeH = 38;
-                    const badgeX = padX + 16;
-                    const badgeY = y + (rowHeight - badgeH) / 2;
-
-                    const badgeGrad = ctx.createLinearGradient(badgeX, badgeY, badgeX, badgeY + badgeH);
-                    badgeGrad.addColorStop(0, style.bg[0]);
-                    badgeGrad.addColorStop(1, style.bg[1]);
-
-                    drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 10);
-                    ctx.fillStyle = badgeGrad;
-                    ctx.fill();
-
-                    ctx.font = '800 18px "Outfit", "Inter", sans-serif';
-                    ctx.fillStyle = style.text;
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(`${player.rank}º`, badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
-
-                    // Avatar circular (imagen de ./avatares/ o círculo de color con iniciales)
-                    const avatarRadius = 25;
-                    const avatarCX = badgeX + badgeW + 18 + avatarRadius;
-                    const avatarCY = y + rowHeight / 2;
-                    const avatarEntry = state.avatarCache[player.name];
-
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.arc(avatarCX, avatarCY, avatarRadius, 0, Math.PI * 2);
-                    ctx.closePath();
-                    ctx.clip();
-
-                    if (avatarEntry && avatarEntry.status === 'loaded' && avatarEntry.img) {
-                        drawImageCover(
-                            ctx,
-                            avatarEntry.img,
-                            avatarCX - avatarRadius,
-                            avatarCY - avatarRadius,
-                            avatarRadius * 2,
-                            avatarRadius * 2
-                        );
-                    } else {
-                        const [c1, c2] = getPlayerColors(player.name);
-                        const avGrad = ctx.createLinearGradient(
-                            avatarCX - avatarRadius,
-                            avatarCY - avatarRadius,
-                            avatarCX + avatarRadius,
-                            avatarCY + avatarRadius
-                        );
-                        avGrad.addColorStop(0, c1);
-                        avGrad.addColorStop(1, c2);
-                        ctx.fillStyle = avGrad;
-                        ctx.fillRect(
-                            avatarCX - avatarRadius,
-                            avatarCY - avatarRadius,
-                            avatarRadius * 2,
-                            avatarRadius * 2
-                        );
-
-                        ctx.font = '800 18px "Inter", sans-serif';
-                        ctx.fillStyle = '#ffffff';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(getInitials(player.name), avatarCX, avatarCY + 1);
-                    }
-                    ctx.restore();
-
-                    // Borde del avatar
-                    ctx.beginPath();
-                    ctx.arc(avatarCX, avatarCY, avatarRadius, 0, Math.PI * 2);
-                    ctx.strokeStyle = player.rank === 1 ? 'rgba(251, 191, 36, 0.85)' : 'rgba(255, 255, 255, 0.25)';
-                    ctx.lineWidth = player.rank === 1 ? 2.5 : 1.5;
-                    ctx.stroke();
-
-                    // Puntuación a la derecha
-                    const scoreX = padX + rowW - 22;
-                    ctx.textAlign = 'right';
-                    ctx.textBaseline = 'middle';
-
-                    ctx.font = '800 28px "Outfit", "Inter", sans-serif';
-                    ctx.fillStyle = style.scoreColor;
-                    const scoreText = String(player.score);
-                    const scoreWidth = ctx.measureText(scoreText).width;
-                    ctx.fillText(scoreText, scoreX - 30, y + rowHeight / 2 + 1);
-
-                    ctx.font = '600 13px "Inter", sans-serif';
-                    ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
-                    ctx.fillText('pts', scoreX, y + rowHeight / 2 + 4);
-
-                    // Nick del jugador (recorte limpio con elipsis si es demasiado largo)
-                    const nameX = avatarCX + avatarRadius + 18;
-                    const maxNameWidth = (scoreX - 36 - scoreWidth) - nameX - 16;
-
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'middle';
-                    ctx.font = player.rank === 1 ? '700 22px "Inter", sans-serif' : '600 20px "Inter", sans-serif';
-                    ctx.fillStyle = '#f8fafc';
-
-                    let displayName = player.name;
-                    if (ctx.measureText(displayName).width > maxNameWidth && maxNameWidth > 40) {
-                        while (displayName.length > 1 && ctx.measureText(displayName + '…').width > maxNameWidth) {
-                            displayName = displayName.slice(0, -1);
+                    // Primera línea con ":" o primera línea no-jugador -> nombre del juego
+                    if (!gameName) {
+                        const colonIdx = line.indexOf(':');
+                        if (colonIdx !== -1) {
+                            gameName = line.slice(0, colonIdx).trim();
+                        } else {
+                            gameName = line.trim();
                         }
-                        displayName += '…';
                     }
-                    ctx.fillText(displayName, nameX, y + rowHeight / 2 + 1);
+                }
 
-                    ctx.restore();
+                return {
+                    gameName: gameName || 'Partida de BGA',
+                    gameSlug: slugifyGameName(gameName),
+                    players
+                };
+            }
+
+            // =========================================================================
+            // CARGA DE IMÁGENES CON CACHÉ DESDE ./fondos/ Y ./avatares/
+            // =========================================================================
+            function tryLoadImage(url) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.onload = () => resolve(img);
+                    img.onerror = () => resolve(null);
+                    img.src = url;
                 });
             }
 
-            // 4. Pie de tarjeta: fecha discreta en la esquina inferior derecha
-            ctx.save();
-            ctx.font = '500 12px "Inter", sans-serif';
-            ctx.fillStyle = 'rgba(203, 213, 225, 0.55)';
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'bottom';
-            ctx.fillText(getTodayDisplay(), W - padX, H - 22);
-            ctx.restore();
-        }
-
-        /**
-         * ============================================================================
-         * CONTROLADORES Y EXPORTACIÓN
-         * ============================================================================
-         */
-        function handleInputChange() {
-            const version = ++state.renderVersion;
-            const parsed = parseBGAResult(rawInput.value);
-
-            state.gameName = parsed.gameName;
-            state.gameSlug = parsed.gameSlug;
-            state.players = parsed.players;
-
-            // Disparar búsquedas en ./fondos/ y ./avatares/ (cacheadas en memoria)
-            if (state.gameSlug) {
-                ensureBackgroundLoaded(state.gameSlug, version);
+            async function loadFirstAvailableImage(candidates) {
+                for (const url of candidates) {
+                    const img = await tryLoadImage(url);
+                    if (img) return img;
+                }
+                return null;
             }
-            state.players.forEach(p => ensureAvatarLoaded(p.name, version));
 
-            renderCanvas();
-        }
-
-        function setupEventListeners() {
-            rawInput.addEventListener('input', handleInputChange);
-
-            document.getElementById('clear-btn').addEventListener('click', () => {
-                rawInput.value = '';
-                rawInput.focus();
-                handleInputChange();
-            });
-
-            // Descargar PNG: bga-{slug}-{YYYY-MM-DD}.png
-            document.getElementById('download-btn').addEventListener('click', () => {
-                try {
-                    const slug = state.gameSlug || 'partida';
-                    const filename = `bga-${slug}-${getTodaySlug()}.png`;
-                    const link = document.createElement('a');
-                    link.download = filename;
-                    link.href = resultCanvas.toDataURL('image/png');
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    showToast(`Imagen descargada: ${filename}`, 'success');
-                } catch (err) {
-                    console.error('Error al descargar PNG:', err);
-                    showToast('No se pudo exportar la imagen PNG.', 'error');
+            async function getBackgroundImage(gameSlug) {
+                if (!gameSlug) return null;
+                if (Object.prototype.hasOwnProperty.call(state.bgCache, gameSlug)) {
+                    return state.bgCache[gameSlug];
                 }
-            });
+                const candidates = IMAGE_EXTENSIONS.map(
+                    (ext) => `./fondos/${encodeURIComponent(gameSlug)}.${ext}`
+                );
+                const img = await loadFirstAvailableImage(candidates);
+                state.bgCache[gameSlug] = img;
+                return img;
+            }
 
-            // Copiar imagen al portapapeles
-            document.getElementById('copy-btn').addEventListener('click', () => {
-                if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
-                    showToast('Tu navegador no permite copiar imágenes directamente. Usa "Descargar PNG".', 'info');
-                    return;
+            async function getAvatarImage(nick) {
+                const key = (nick || '').trim();
+                if (!key) return null;
+                if (Object.prototype.hasOwnProperty.call(state.avatarCache, key)) {
+                    return state.avatarCache[key];
                 }
 
-                resultCanvas.toBlob(async (blob) => {
-                    if (!blob) {
-                        showToast('No se pudo generar la imagen para copiar.', 'error');
-                        return;
+                const namesToTry = [key];
+                const lower = key.toLowerCase();
+                if (lower !== key) namesToTry.push(lower);
+
+                const candidates = [];
+                for (const name of namesToTry) {
+                    for (const ext of IMAGE_EXTENSIONS) {
+                        candidates.push(`./avatares/${encodeURIComponent(name)}.${ext}`);
                     }
+                }
+
+                const img = await loadFirstAvailableImage(candidates);
+                state.avatarCache[key] = img;
+                return img;
+            }
+
+            // =========================================================================
+            // PRIMITIVAS DE DIBUJO EN CANVAS
+            // =========================================================================
+            function drawRoundedRect(context, x, y, w, h, r) {
+                const radius = Math.min(r, w / 2, h / 2);
+                context.beginPath();
+                context.moveTo(x + radius, y);
+                context.arcTo(x + w, y, x + w, y + h, radius);
+                context.arcTo(x + w, y + h, x, y + h, radius);
+                context.arcTo(x, y + h, x, y, radius);
+                context.arcTo(x, y, x + w, y, radius);
+                context.closePath();
+            }
+
+            function drawImageCover(context, img, x, y, w, h) {
+                const imgRatio = img.naturalWidth / img.naturalHeight;
+                const boxRatio = w / h;
+                let drawW = w;
+                let drawH = h;
+                let offsetX = x;
+                let offsetY = y;
+
+                if (imgRatio > boxRatio) {
+                    drawH = h;
+                    drawW = h * imgRatio;
+                    offsetX = x - (drawW - w) / 2;
+                } else {
+                    drawW = w;
+                    drawH = w / imgRatio;
+                    offsetY = y - (drawH - h) / 2;
+                }
+
+                context.drawImage(img, offsetX, offsetY, drawW, drawH);
+            }
+
+            /**
+             * Dibuja una corona vectorial minimalista para el ganador
+             */
+            function drawCrownIcon(context, x, y, size, color) {
+                context.save();
+                context.translate(x, y);
+                const s = size / 24;
+                context.scale(s, s);
+                context.fillStyle = color;
+                context.beginPath();
+                context.moveTo(3, 18);
+                context.lineTo(1, 7);
+                context.lineTo(7.5, 11.5);
+                context.lineTo(12, 4);
+                context.lineTo(16.5, 11.5);
+                context.lineTo(23, 7);
+                context.lineTo(21, 18);
+                context.closePath();
+                context.fill();
+
+                context.fillRect(3, 20, 18, 2.2);
+                context.restore();
+            }
+
+            /**
+             * Fondo vectorial neutro elegante (cuando no existe imagen en ./fondos/)
+             */
+            function drawNeutralVectorBackground(context, W, H) {
+                // Base degradada gris pizarra profunda
+                const baseGrad = context.createLinearGradient(0, 0, W, H);
+                baseGrad.addColorStop(0, '#1e2430');
+                baseGrad.addColorStop(0.5, '#141923');
+                baseGrad.addColorStop(1, '#0d1118');
+                context.fillStyle = baseGrad;
+                context.fillRect(0, 0, W, H);
+
+                // Brillos ambientales sutiles
+                const glowTop = context.createRadialGradient(W * 0.82, H * 0.08, 10, W * 0.82, H * 0.08, 360);
+                glowTop.addColorStop(0, 'rgba(245, 158, 11, 0.14)');
+                glowTop.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                context.fillStyle = glowTop;
+                context.fillRect(0, 0, W, H);
+
+                const glowBottom = context.createRadialGradient(W * 0.15, H * 0.95, 10, W * 0.15, H * 0.95, 340);
+                glowBottom.addColorStop(0, 'rgba(148, 163, 184, 0.10)');
+                glowBottom.addColorStop(1, 'rgba(148, 163, 184, 0)');
+                context.fillStyle = glowBottom;
+                context.fillRect(0, 0, W, H);
+
+                // Trama hexagonal vectorial sutil (estética juego de mesa)
+                context.save();
+                context.strokeStyle = 'rgba(226, 232, 240, 0.045)';
+                context.lineWidth = 1;
+                const hexR = 32;
+                const hexH = Math.sqrt(3) * hexR;
+                const stepX = hexR * 1.5;
+
+                for (let col = -1; col < W / stepX + 2; col++) {
+                    for (let row = -1; row < H / hexH + 2; row++) {
+                        const cx = col * stepX;
+                        const cy = row * hexH + (col % 2 === 0 ? 0 : hexH / 2);
+                        context.beginPath();
+                        for (let i = 0; i < 6; i++) {
+                            const angle = (Math.PI / 3) * i;
+                            const px = cx + hexR * Math.cos(angle);
+                            const py = cy + hexR * Math.sin(angle);
+                            if (i === 0) context.moveTo(px, py);
+                            else context.lineTo(px, py);
+                        }
+                        context.closePath();
+                        context.stroke();
+                    }
+                }
+                context.restore();
+            }
+
+            /**
+             * Dibuja la imagen del juego con un velo cinematográfico que preserva la legibilidad
+             * incluso con portadas muy brillantes o coloridas.
+             */
+            function drawGameArtBackground(context, img, W, H) {
+                context.save();
+                drawImageCover(context, img, 0, 0, W, H);
+                context.restore();
+
+                // Velo vertical: deja respirar un poco más el arte arriba y asegura contraste sólido abajo
+                const verticalScrim = context.createLinearGradient(0, 0, 0, H);
+                verticalScrim.addColorStop(0, 'rgba(9, 13, 22, 0.52)');
+                verticalScrim.addColorStop(0.32, 'rgba(9, 13, 22, 0.68)');
+                verticalScrim.addColorStop(1, 'rgba(9, 13, 22, 0.86)');
+                context.fillStyle = verticalScrim;
+                context.fillRect(0, 0, W, H);
+
+                // Viñeta radial suave en los bordes
+                const vignette = context.createRadialGradient(
+                    W * 0.5,
+                    H * 0.42,
+                    W * 0.15,
+                    W * 0.5,
+                    H * 0.5,
+                    Math.max(W, H) * 0.72
+                );
+                vignette.addColorStop(0, 'rgba(9, 13, 22, 0)');
+                vignette.addColorStop(1, 'rgba(5, 8, 15, 0.55)');
+                context.fillStyle = vignette;
+                context.fillRect(0, 0, W, H);
+            }
+
+            /**
+             * Trunca un texto con puntos suspensivos si supera el ancho máximo
+             */
+            function fitTextEllipsis(context, text, maxWidth) {
+                if (context.measureText(text).width <= maxWidth) return text;
+                let truncated = text;
+                while (truncated.length > 1 && context.measureText(truncated + '…').width > maxWidth) {
+                    truncated = truncated.slice(0, -1);
+                }
+                return truncated + '…';
+            }
+
+            // =========================================================================
+            // MOTOR DE RENDERIZADO PRINCIPAL (800px FIJO x ALTO ADAPTATIVO)
+            // =========================================================================
+            async function renderCanvas() {
+                if (!resultCanvas || !ctx) return;
+                const version = ++state.renderVersion;
+
+                const players = state.players;
+                const gameName = state.gameName || 'Partida de BGA';
+
+                // Carga paralela de fondo y avatares (resuelve al instante si está en caché)
+                const [bgImg, avatarImgs] = await Promise.all([
+                    getBackgroundImage(state.gameSlug),
+                    Promise.all(players.map((p) => getAvatarImage(p.name)))
+                ]);
+
+                // Evitar solapamientos si el usuario escribió más rápido que la carga
+                if (version !== state.renderVersion) return;
+
+                // Dimensiones dinámicas
+                const W = CARD_WIDTH;
+                const padX = 48;
+                const headerTop = 44;
+                const headerHeight = 104;
+                const rowHeight = 76;
+                const rowGap = 12;
+                const footerHeight = 52;
+
+                const listHeight = players.length > 0
+                    ? players.length * rowHeight + (players.length - 1) * rowGap
+                    : 108;
+
+                const H = headerTop + headerHeight + listHeight + footerHeight;
+
+                resultCanvas.width = W;
+                resultCanvas.height = H;
+
+                // 1. Fondo (arte del juego o vector neutro)
+                if (bgImg) {
+                    drawGameArtBackground(ctx, bgImg, W, H);
+                } else {
+                    drawNeutralVectorBackground(ctx, W, H);
+                }
+
+                // Marco interior fino estilo póster / tarjeta coleccionable
+                ctx.save();
+                drawRoundedRect(ctx, 14, 14, W - 28, H - 28, 16);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.restore();
+
+                // 2. Cabecera: Micro-etiqueta + Título del juego + Divisor degradado
+                ctx.save();
+                ctx.font = '600 11px "Inter", sans-serif';
+                ctx.fillStyle = 'rgba(251, 191, 36, 0.9)';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                // Espaciado manual limpio con uppercase
+                ctx.fillText('RESULTADO DE PARTIDA', padX, headerTop);
+
+                // Título del juego con ajuste automático de tamaño
+                let titleSize = 42;
+                const maxTitleWidth = W - padX * 2;
+                ctx.font = `800 ${titleSize}px "Outfit", "Inter", sans-serif`;
+                while (ctx.measureText(gameName).width > maxTitleWidth && titleSize > 24) {
+                    titleSize -= 2;
+                    ctx.font = `800 ${titleSize}px "Outfit", "Inter", sans-serif`;
+                }
+
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+                ctx.shadowBlur = 16;
+                ctx.shadowOffsetY = 4;
+                ctx.fillStyle = '#ffffff';
+                ctx.textBaseline = 'alphabetic';
+                ctx.fillText(gameName, padX, headerTop + 56);
+                ctx.restore();
+
+                // Línea divisoria con degradado dorado sutil
+                const dividerY = headerTop + 76;
+                const divGrad = ctx.createLinearGradient(padX, dividerY, W - padX, dividerY);
+                divGrad.addColorStop(0, 'rgba(251, 191, 36, 0.75)');
+                divGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.18)');
+                divGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+                ctx.fillStyle = divGrad;
+                ctx.fillRect(padX, dividerY, W - padX * 2, 2);
+
+                // 3. Filas de jugadores
+                const listStartY = headerTop + headerHeight;
+
+                if (players.length === 0) {
+                    ctx.save();
+                    drawRoundedRect(ctx, padX, listStartY, W - padX * 2, 108, 16);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    ctx.font = '500 16px "Inter", sans-serif';
+                    ctx.fillStyle = 'rgba(203, 213, 225, 0.7)';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('Pega el resultado de una partida para generar la tarjeta', W / 2, listStartY + 54);
+                    ctx.restore();
+                } else {
+                    players.forEach((player, idx) => {
+                        const rowY = listStartY + idx * (rowHeight + rowGap);
+                        const rowW = W - padX * 2;
+                        const isFirst = player.rank === 1;
+                        const isSecond = player.rank === 2;
+                        const isThird = player.rank === 3;
+
+                        // Colores por posición
+                        let accentColor = '#94a3b8';
+                        let borderColor = 'rgba(148, 163, 184, 0.18)';
+                        let badgeBg = 'rgba(148, 163, 184, 0.14)';
+                        let scoreColor = '#f8fafc';
+
+                        if (isFirst) {
+                            accentColor = '#fbbf24';
+                            borderColor = 'rgba(251, 191, 36, 0.55)';
+                            badgeBg = 'rgba(251, 191, 36, 0.18)';
+                            scoreColor = '#fde68a';
+                        } else if (isSecond) {
+                            accentColor = '#cbd5e1';
+                            borderColor = 'rgba(203, 213, 225, 0.30)';
+                            badgeBg = 'rgba(203, 213, 225, 0.14)';
+                        } else if (isThird) {
+                            accentColor = '#f59e0b';
+                            borderColor = 'rgba(217, 119, 6, 0.34)';
+                            badgeBg = 'rgba(217, 119, 6, 0.15)';
+                        }
+
+                        // Contenedor de la fila (efecto vidrio oscuro)
+                        ctx.save();
+                        drawRoundedRect(ctx, padX, rowY, rowW, rowHeight, 16);
+
+                        const rowGrad = ctx.createLinearGradient(padX, rowY, padX + rowW, rowY);
+                        if (isFirst) {
+                            rowGrad.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
+                            rowGrad.addColorStop(0.45, 'rgba(15, 23, 42, 0.80)');
+                            rowGrad.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
+                        } else {
+                            rowGrad.addColorStop(0, 'rgba(30, 41, 59, 0.74)');
+                            rowGrad.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
+                        }
+
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                        ctx.shadowBlur = 14;
+                        ctx.shadowOffsetY = 4;
+                        ctx.fillStyle = rowGrad;
+                        ctx.fill();
+
+                        ctx.shadowColor = 'transparent';
+                        ctx.lineWidth = isFirst ? 1.5 : 1;
+                        ctx.strokeStyle = borderColor;
+                        ctx.stroke();
+
+                        // Barra lateral de acento para el podio (1º, 2º, 3º)
+                        if (isFirst || isSecond || isThird) {
+                            ctx.save();
+                            drawRoundedRect(ctx, padX, rowY, rowW, rowHeight, 16);
+                            ctx.clip();
+                            ctx.fillStyle = accentColor;
+                            ctx.fillRect(padX, rowY, 5, rowHeight);
+                            ctx.restore();
+                        }
+                        ctx.restore();
+
+                        const centerY = rowY + rowHeight / 2;
+
+                        // A) Medalla / Posición
+                        const rankBoxX = padX + 20;
+                        const rankBoxW = 44;
+                        const rankBoxH = 34;
+                        ctx.save();
+                        drawRoundedRect(ctx, rankBoxX, centerY - rankBoxH / 2, rankBoxW, rankBoxH, 10);
+                        ctx.fillStyle = badgeBg;
+                        ctx.fill();
+
+                        ctx.font = '700 18px "Outfit", "Inter", sans-serif';
+                        ctx.fillStyle = accentColor;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(player.rankLabel, rankBoxX + rankBoxW / 2, centerY + 1);
+                        ctx.restore();
+
+                        // B) Avatar circular (imagen de ./avatares/ o círculo de color con iniciales)
+                        const avatarR = 25;
+                        const avatarCx = padX + 106;
+                        const avatarImg = avatarImgs[idx];
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(avatarCx, centerY, avatarR, 0, Math.PI * 2);
+                        ctx.closePath();
+
+                        if (avatarImg) {
+                            ctx.save();
+                            ctx.clip();
+                            drawImageCover(
+                                ctx,
+                                avatarImg,
+                                avatarCx - avatarR,
+                                centerY - avatarR,
+                                avatarR * 2,
+                                avatarR * 2
+                            );
+                            ctx.restore();
+                        } else {
+                            const palette = AVATAR_PALETTES[hashString(player.name) % AVATAR_PALETTES.length];
+                            const avGrad = ctx.createLinearGradient(
+                                avatarCx - avatarR,
+                                centerY - avatarR,
+                                avatarCx + avatarR,
+                                centerY + avatarR
+                            );
+                            avGrad.addColorStop(0, palette[0]);
+                            avGrad.addColorStop(1, palette[1]);
+                            ctx.fillStyle = avGrad;
+                            ctx.fill();
+
+                            ctx.font = '700 16px "Outfit", "Inter", sans-serif';
+                            ctx.fillStyle = '#ffffff';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(getInitials(player.name), avatarCx, centerY + 1);
+                        }
+
+                        // Aro exterior del avatar
+                        ctx.beginPath();
+                        ctx.arc(avatarCx, centerY, avatarR, 0, Math.PI * 2);
+                        ctx.lineWidth = isFirst ? 2.5 : 1.5;
+                        ctx.strokeStyle = isFirst ? '#fbbf24' : 'rgba(255, 255, 255, 0.28)';
+                        ctx.stroke();
+                        ctx.restore();
+
+                        // C) Puntuación (derecha) — se mide primero para saber cuánto espacio libre tiene el nick
+                        const scoreRightX = padX + rowW - 24;
+                        ctx.save();
+                        ctx.font = '600 13px "Inter", sans-serif';
+                        const ptsLabel = 'pts';
+                        const ptsW = ctx.measureText(ptsLabel).width;
+
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+                        ctx.textAlign = 'right';
+                        ctx.textBaseline = 'alphabetic';
+                        ctx.fillText(ptsLabel, scoreRightX, centerY + 8);
+
+                        ctx.font = '800 30px "Outfit", "Inter", sans-serif';
+                        const scoreX = scoreRightX - ptsW - 6;
+                        const scoreW = ctx.measureText(player.score).width;
+                        ctx.fillStyle = scoreColor;
+                        ctx.fillText(player.score, scoreX, centerY + 10);
+                        ctx.restore();
+
+                        // D) Nombre del jugador (+ corona si es 1º)
+                        const nameX = padX + 148;
+                        const reservedRight = ptsW + scoreW + 52;
+                        const maxNameWidth = rowW - (nameX - padX) - reservedRight - (isFirst ? 30 : 0);
+
+                        ctx.save();
+                        ctx.font = `${isFirst ? '700' : '600'} 22px "Outfit", "Inter", sans-serif`;
+                        ctx.fillStyle = '#f8fafc';
+                        ctx.textAlign = 'left';
+                        ctx.textBaseline = 'middle';
+
+                        const displayName = fitTextEllipsis(ctx, player.name, Math.max(80, maxNameWidth));
+                        ctx.fillText(displayName, nameX, centerY + 1);
+
+                        if (isFirst) {
+                            const nameW = ctx.measureText(displayName).width;
+                            drawCrownIcon(ctx, nameX + nameW + 10, centerY - 10, 18, '#fbbf24');
+                        }
+                        ctx.restore();
+                    });
+                }
+
+                // 4. Pie de tarjeta: fecha discreta en la esquina inferior derecha
+                const displayDate = getSelectedDateDisplay();
+                if (displayDate) {
+                    ctx.save();
+                    ctx.font = '500 12px "Inter", sans-serif';
+                    ctx.fillStyle = 'rgba(203, 213, 225, 0.62)';
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(displayDate, W - padX, H - 22);
+                    ctx.restore();
+                }
+            }
+
+            // =========================================================================
+            // NOTIFICACIONES (TOAST) Y EVENTOS
+            // =========================================================================
+            function showToast(message, type = 'info') {
+                if (!toastContainer) return;
+                const toast = document.createElement('div');
+                const colorClass = type === 'success'
+                    ? 'bg-emerald-500/95 text-slate-950 border-emerald-400/50'
+                    : type === 'error'
+                        ? 'bg-rose-500/95 text-white border-rose-400/50'
+                        : 'bg-slate-800/95 text-slate-100 border-slate-700';
+
+                toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 ${colorClass}`;
+                toast.textContent = message;
+                toastContainer.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            }
+
+            function handleInputChange() {
+                const parsed = parseBgaText(rawInput.value);
+                state.gameName = parsed.gameName;
+                state.gameSlug = parsed.gameSlug;
+                state.players = parsed.players;
+                renderCanvas();
+            }
+
+            function setupEventListeners() {
+                rawInput.addEventListener('input', handleInputChange);
+
+                const handleDateChange = () => {
+                    state.selectedDate = dateInput.value;
+                    renderCanvas();
+                };
+                dateInput.addEventListener('input', handleDateChange);
+                dateInput.addEventListener('change', handleDateChange);
+
+                document.getElementById('clear-btn').addEventListener('click', () => {
+                    rawInput.value = '';
+                    rawInput.focus();
+                    handleInputChange();
+                });
+
+                // Descargar PNG: bga-{slug}-{YYYY-MM-DD}.png
+                document.getElementById('download-btn').addEventListener('click', () => {
                     try {
-                        await navigator.clipboard.write([
-                            new ClipboardItem({ 'image/png': blob })
-                        ]);
-                        showToast('Imagen copiada al portapapeles.', 'success');
+                        const slug = state.gameSlug || 'partida';
+                        const filename = `bga-${slug}-${getSelectedDateSlug()}.png`;
+                        const link = document.createElement('a');
+                        link.download = filename;
+                        link.href = resultCanvas.toDataURL('image/png');
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        showToast(`Descargado: ${filename}`, 'success');
+                    } catch (err) {
+                        console.error('Error al descargar PNG:', err);
+                        showToast('No se pudo exportar la imagen PNG.', 'error');
+                    }
+                });
+
+                // Copiar imagen al portapapeles
+                document.getElementById('copy-btn').addEventListener('click', () => {
+                    try {
+                        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+                            showToast('Tu navegador no permite copiar imágenes directamente. Usa Descargar PNG.', 'error');
+                            return;
+                        }
+                        resultCanvas.toBlob(async (blob) => {
+                            if (!blob) {
+                                showToast('No se pudo generar la imagen.', 'error');
+                                return;
+                            }
+                            try {
+                                await navigator.clipboard.write([
+                                    new ClipboardItem({ 'image/png': blob })
+                                ]);
+                                showToast('Imagen copiada al portapapeles', 'success');
+                            } catch (clipErr) {
+                                console.error('Error al copiar al portapapeles:', clipErr);
+                                showToast('El navegador bloqueó el copiado. Usa Descargar PNG.', 'error');
+                            }
+                        }, 'image/png');
                     } catch (err) {
                         console.error('Error al copiar imagen:', err);
-                        showToast('El navegador bloqueó el portapapeles. Usa "Descargar PNG".', 'info');
+                        showToast('No se pudo copiar la imagen.', 'error');
                     }
-                }, 'image/png');
-            });
-        }
-
-        function initApp() {
-            resultCanvas = document.getElementById('result-canvas');
-            ctx = resultCanvas ? resultCanvas.getContext('2d') : null;
-            rawInput = document.getElementById('raw-input');
-            toastContainer = document.getElementById('toast-container');
-
-            if (!resultCanvas || !ctx || !rawInput) return;
-
-            rawInput.value = DEFAULT_INPUT;
-            setupEventListeners();
-            handleInputChange();
-
-            if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(() => renderCanvas());
+                });
             }
-        }
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
-        }
+            // =========================================================================
+            // INICIALIZACIÓN SEGURA
+            // =========================================================================
+            function initApp() {
+                resultCanvas = document.getElementById('result-canvas');
+                ctx = resultCanvas ? resultCanvas.getContext('2d') : null;
+                rawInput = document.getElementById('raw-input');
+                dateInput = document.getElementById('date-input');
+                toastContainer = document.getElementById('toast-container');
+
+                if (!resultCanvas || !ctx || !rawInput || !dateInput) return;
+
+                rawInput.value = DEFAULT_INPUT;
+                state.selectedDate = getTodaySlug();
+                dateInput.value = state.selectedDate;
+
+                setupEventListeners();
+                handleInputChange();
+
+                // Re-renderizar cuando las fuentes de Google terminen de cargar
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(() => {
+                        renderCanvas();
+                    });
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
         })();
     </script>
 </body>
