@@ -610,7 +610,49 @@
                     ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
                     ctx.lineWidth = 1;
                     ctx.stroke();
-// ... existing code ... -->
+
+                    ctx.font = '600 16px "Outfit", "Inter", sans-serif';
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('Pega el resultado de una partida para generar la tarjeta', W / 2, listStartY + 42);
+
+                    ctx.font = '400 13px "Inter", sans-serif';
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+                    ctx.fillText('Formato: 1º - Jugador - Puntos', W / 2, listStartY + 70);
+                    ctx.restore();
+                } else {
+                    const rowW = W - padX * 2;
+
+                    players.forEach((player, idx) => {
+                        const rowY = listStartY + idx * (rowHeight + rowGap);
+                        const isFirst = player.rank === 1;
+                        const isSecond = player.rank === 2;
+                        const isThird = player.rank === 3;
+
+                        // Estilo por posición (oro, plata, bronce y neutro)
+                        let accentColor = '#94a3b8';
+                        let borderColor = 'rgba(255, 255, 255, 0.1)';
+                        let badgeBg = 'rgba(148, 163, 184, 0.14)';
+                        let scoreColor = '#f8fafc';
+
+                        if (isFirst) {
+                            accentColor = '#fbbf24';
+                            borderColor = 'rgba(251, 191, 36, 0.55)';
+                            badgeBg = 'rgba(251, 191, 36, 0.16)';
+                            scoreColor = '#fcd34d';
+                        } else if (isSecond) {
+                            accentColor = '#cbd5e1';
+                            borderColor = 'rgba(203, 213, 225, 0.4)';
+                            badgeBg = 'rgba(203, 213, 225, 0.14)';
+                            scoreColor = '#e2e8f0';
+                        } else if (isThird) {
+                            accentColor = '#e6985e';
+                            borderColor = 'rgba(230, 152, 94, 0.4)';
+                            badgeBg = 'rgba(230, 152, 94, 0.14)';
+                            scoreColor = '#f3b280';
+                        }
+
                         // Contenedor de la fila (gris neutro muy oscuro con 15% de transparencia)
                         ctx.save();
                         drawRoundedRect(ctx, padX, rowY, rowW, rowHeight, 16);
