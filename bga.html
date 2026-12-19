@@ -605,65 +605,20 @@
                 if (players.length === 0) {
                     ctx.save();
                     drawRoundedRect(ctx, padX, listStartY, W - padX * 2, 108, 16);
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+                    ctx.fillStyle = 'rgba(24, 24, 24, 0.85)';
                     ctx.fill();
                     ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
                     ctx.lineWidth = 1;
                     ctx.stroke();
-
-                    ctx.font = '500 16px "Inter", sans-serif';
-                    ctx.fillStyle = 'rgba(203, 213, 225, 0.7)';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText('Pega el resultado de una partida para generar la tarjeta', W / 2, listStartY + 54);
-                    ctx.restore();
-                } else {
-                    players.forEach((player, idx) => {
-                        const rowY = listStartY + idx * (rowHeight + rowGap);
-                        const rowW = W - padX * 2;
-                        const isFirst = player.rank === 1;
-                        const isSecond = player.rank === 2;
-                        const isThird = player.rank === 3;
-
-                        // Colores por posición
-                        let accentColor = '#94a3b8';
-                        let borderColor = 'rgba(148, 163, 184, 0.18)';
-                        let badgeBg = 'rgba(148, 163, 184, 0.14)';
-                        let scoreColor = '#f8fafc';
-
-                        if (isFirst) {
-                            accentColor = '#fbbf24';
-                            borderColor = 'rgba(251, 191, 36, 0.55)';
-                            badgeBg = 'rgba(251, 191, 36, 0.18)';
-                            scoreColor = '#fde68a';
-                        } else if (isSecond) {
-                            accentColor = '#cbd5e1';
-                            borderColor = 'rgba(203, 213, 225, 0.30)';
-                            badgeBg = 'rgba(203, 213, 225, 0.14)';
-                        } else if (isThird) {
-                            accentColor = '#f59e0b';
-                            borderColor = 'rgba(217, 119, 6, 0.34)';
-                            badgeBg = 'rgba(217, 119, 6, 0.15)';
-                        }
-
-                        // Contenedor de la fila (efecto vidrio oscuro)
+// ... existing code ... -->
+                        // Contenedor de la fila (gris neutro muy oscuro con 15% de transparencia)
                         ctx.save();
                         drawRoundedRect(ctx, padX, rowY, rowW, rowHeight, 16);
-
-                        const rowGrad = ctx.createLinearGradient(padX, rowY, padX + rowW, rowY);
-                        if (isFirst) {
-                            rowGrad.addColorStop(0, 'rgba(245, 158, 11, 0.22)');
-                            rowGrad.addColorStop(0.45, 'rgba(15, 23, 42, 0.80)');
-                            rowGrad.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
-                        } else {
-                            rowGrad.addColorStop(0, 'rgba(30, 41, 59, 0.74)');
-                            rowGrad.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
-                        }
 
                         ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
                         ctx.shadowBlur = 14;
                         ctx.shadowOffsetY = 4;
-                        ctx.fillStyle = rowGrad;
+                        ctx.fillStyle = 'rgba(24, 24, 24, 0.85)';
                         ctx.fill();
 
                         ctx.shadowColor = 'transparent';
