@@ -305,10 +305,19 @@
             // =========================================================================
             function tryLoadImage(url) {
                 return new Promise((resolve) => {
+                    let settled = false;
+                    const finish = (result) => {
+                        if (settled) return;
+                        settled = true;
+                        clearTimeout(timer);
+                        resolve(result);
+                    };
+
+                    // Evita que una imagen lenta o bloqueada mantenga esperando al renderizado
+                    const timer = setTimeout(() => finish(null), 4000);
                     const img = new Image();
-                    img.crossOrigin = 'anonymous';
-                    img.onload = () => resolve(img);
-                    img.onerror = () => resolve(null);
+                    img.onload = () => finish(img);
+                    img.onerror = () => finish(null);
                     img.src = url;
                 });
             }
@@ -515,289 +524,320 @@
             // =========================================================================
             // MOTOR DE RENDERIZADO PRINCIPAL (800px FIJO x ALTO ADAPTATIVO)
             // =========================================================================
+            function paintCard(gameName, players, bgImg, avatarImgs) {
+                try {
+                    // Dimensiones dinámicas
+                    const W = CARD_WIDTH;
+                    const padX = 48;
+                    const headerTop = 44;
+                    const headerHeight = 104;
+                    const rowHeight = 76;
+                    const rowGap = 12;
+                    const footerHeight = 52;
+
+                    const listHeight = players.length > 0
+                        ? players.length * rowHeight + (players.length - 1) * rowGap
+                        : 108;
+
+                    const H = headerTop + headerHeight + listHeight + footerHeight;
+
+                    resultCanvas.width = W;
+                    resultCanvas.height = H;
+
+                    // 1. Fondo (arte del juego o vector neutro)
+                    if (bgImg) {
+                        drawGameArtBackground(ctx, bgImg, W, H);
+                    } else {
+                        drawNeutralVectorBackground(ctx, W, H);
+                    }
+
+                    // Marco interior fino estilo póster / tarjeta coleccionable
+                    ctx.save();
+                    drawRoundedRect(ctx, 14, 14, W - 28, H - 28, 16);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // 2. Cabecera: Micro-etiqueta + Título del juego + Divisor degradado
+                    ctx.save();
+                    ctx.font = '600 11px "Inter", sans-serif';
+                    ctx.fillStyle = 'rgba(251, 191, 36, 0.9)';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText('RESULTADO DE PARTIDA', padX, headerTop);
+
+                    // Título del juego con ajuste automático de tamaño
+                    let titleSize = 42;
+                    const maxTitleWidth = W - padX * 2;
+                    ctx.font = `800 ${titleSize}px "Outfit", "Inter", sans-serif`;
+                    while (ctx.measureText(gameName).width > maxTitleWidth && titleSize > 24) {
+                        titleSize -= 2;
+                        ctx.font = `800 ${titleSize}px "Outfit", "Inter", sans-serif`;
+                    }
+
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+                    ctx.shadowBlur = 16;
+                    ctx.shadowOffsetY = 4;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillText(gameName, padX, headerTop + 56);
+                    ctx.restore();
+
+                    // Línea divisoria con degradado dorado sutil
+                    const dividerY = headerTop + 76;
+                    const divGrad = ctx.createLinearGradient(padX, dividerY, W - padX, dividerY);
+                    divGrad.addColorStop(0, 'rgba(251, 191, 36, 0.75)');
+                    divGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.18)');
+                    divGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+                    ctx.fillStyle = divGrad;
+                    ctx.fillRect(padX, dividerY, W - padX * 2, 2);
+
+                    // 3. Filas de jugadores
+                    const listStartY = headerTop + headerHeight;
+
+                    if (players.length === 0) {
+                        ctx.save();
+                        drawRoundedRect(ctx, padX, listStartY, W - padX * 2, 108, 16);
+                        ctx.fillStyle = 'rgba(24, 24, 24, 0.85)';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+
+                        ctx.font = '600 16px "Outfit", "Inter", sans-serif';
+                        ctx.fillStyle = '#e2e8f0';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('Pega el resultado de una partida para generar la tarjeta', W / 2, listStartY + 42);
+
+                        ctx.font = '400 13px "Inter", sans-serif';
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
+                        ctx.fillText('Formato: 1º - Jugador - Puntos', W / 2, listStartY + 70);
+                        ctx.restore();
+                    } else {
+                        const rowW = W - padX * 2;
+
+                        players.forEach((player, idx) => {
+                            const rowY = listStartY + idx * (rowHeight + rowGap);
+                            const isFirst = player.rank === 1;
+                            const isSecond = player.rank === 2;
+                            const isThird = player.rank === 3;
+
+                            // Estilo por posición (oro, plata, bronce y neutro)
+                            let accentColor = '#94a3b8';
+                            let borderColor = 'rgba(255, 255, 255, 0.1)';
+                            let badgeBg = 'rgba(148, 163, 184, 0.14)';
+                            let scoreColor = '#f8fafc';
+
+                            if (isFirst) {
+                                accentColor = '#fbbf24';
+                                borderColor = 'rgba(251, 191, 36, 0.55)';
+                                badgeBg = 'rgba(251, 191, 36, 0.16)';
+                                scoreColor = '#fcd34d';
+                            } else if (isSecond) {
+                                accentColor = '#cbd5e1';
+                                borderColor = 'rgba(203, 213, 225, 0.4)';
+                                badgeBg = 'rgba(203, 213, 225, 0.14)';
+                                scoreColor = '#e2e8f0';
+                            } else if (isThird) {
+                                accentColor = '#e6985e';
+                                borderColor = 'rgba(230, 152, 94, 0.4)';
+                                badgeBg = 'rgba(230, 152, 94, 0.14)';
+                                scoreColor = '#f3b280';
+                            }
+
+                            // Contenedor de la fila (gris neutro muy oscuro con 15% de transparencia)
+                            ctx.save();
+                            drawRoundedRect(ctx, padX, rowY, rowW, rowHeight, 16);
+
+                            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                            ctx.shadowBlur = 14;
+                            ctx.shadowOffsetY = 4;
+                            ctx.fillStyle = 'rgba(24, 24, 24, 0.85)';
+                            ctx.fill();
+
+                            ctx.shadowColor = 'transparent';
+                            ctx.lineWidth = isFirst ? 1.5 : 1;
+                            ctx.strokeStyle = borderColor;
+                            ctx.stroke();
+
+                            // Barra lateral de acento para el podio (1º, 2º, 3º)
+                            if (isFirst || isSecond || isThird) {
+                                ctx.save();
+                                drawRoundedRect(ctx, padX, rowY, rowW, rowHeight, 16);
+                                ctx.clip();
+                                ctx.fillStyle = accentColor;
+                                ctx.fillRect(padX, rowY, 5, rowHeight);
+                                ctx.restore();
+                            }
+                            ctx.restore();
+
+                            const centerY = rowY + rowHeight / 2;
+
+                            // A) Medalla / Posición
+                            const rankBoxX = padX + 20;
+                            const rankBoxW = 44;
+                            const rankBoxH = 34;
+                            ctx.save();
+                            drawRoundedRect(ctx, rankBoxX, centerY - rankBoxH / 2, rankBoxW, rankBoxH, 10);
+                            ctx.fillStyle = badgeBg;
+                            ctx.fill();
+
+                            ctx.font = '700 18px "Outfit", "Inter", sans-serif';
+                            ctx.fillStyle = accentColor;
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(player.rankLabel, rankBoxX + rankBoxW / 2, centerY + 1);
+                            ctx.restore();
+
+                            // B) Avatar circular (imagen de ./avatares/ o círculo de color con iniciales)
+                            const avatarR = 25;
+                            const avatarCx = padX + 106;
+                            const avatarImg = avatarImgs[idx];
+
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.arc(avatarCx, centerY, avatarR, 0, Math.PI * 2);
+                            ctx.closePath();
+
+                            if (avatarImg) {
+                                ctx.save();
+                                ctx.clip();
+                                drawImageCover(
+                                    ctx,
+                                    avatarImg,
+                                    avatarCx - avatarR,
+                                    centerY - avatarR,
+                                    avatarR * 2,
+                                    avatarR * 2
+                                );
+                                ctx.restore();
+                            } else {
+                                const palette = AVATAR_PALETTES[hashString(player.name) % AVATAR_PALETTES.length];
+                                const avGrad = ctx.createLinearGradient(
+                                    avatarCx - avatarR,
+                                    centerY - avatarR,
+                                    avatarCx + avatarR,
+                                    centerY + avatarR
+                                );
+                                avGrad.addColorStop(0, palette[0]);
+                                avGrad.addColorStop(1, palette[1]);
+                                ctx.fillStyle = avGrad;
+                                ctx.fill();
+
+                                ctx.font = '700 16px "Outfit", "Inter", sans-serif';
+                                ctx.fillStyle = '#ffffff';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText(getInitials(player.name), avatarCx, centerY + 1);
+                            }
+
+                            // Aro exterior del avatar
+                            ctx.beginPath();
+                            ctx.arc(avatarCx, centerY, avatarR, 0, Math.PI * 2);
+                            ctx.lineWidth = isFirst ? 2.5 : 1.5;
+                            ctx.strokeStyle = isFirst ? '#fbbf24' : 'rgba(255, 255, 255, 0.28)';
+                            ctx.stroke();
+                            ctx.restore();
+
+                            // C) Puntuación (derecha) — se mide primero para saber cuánto espacio libre tiene el nick
+                            const scoreRightX = padX + rowW - 24;
+                            ctx.save();
+                            ctx.font = '600 13px "Inter", sans-serif';
+                            const ptsLabel = 'pts';
+                            const ptsW = ctx.measureText(ptsLabel).width;
+
+                            ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
+                            ctx.textAlign = 'right';
+                            ctx.textBaseline = 'alphabetic';
+                            ctx.fillText(ptsLabel, scoreRightX, centerY + 8);
+
+                            ctx.font = '800 30px "Outfit", "Inter", sans-serif';
+                            const scoreX = scoreRightX - ptsW - 6;
+                            const scoreW = ctx.measureText(player.score).width;
+                            ctx.fillStyle = scoreColor;
+                            ctx.fillText(player.score, scoreX, centerY + 10);
+                            ctx.restore();
+
+                            // D) Nombre del jugador (+ corona si es 1º)
+                            const nameX = padX + 148;
+                            const reservedRight = ptsW + scoreW + 52;
+                            const maxNameWidth = rowW - (nameX - padX) - reservedRight - (isFirst ? 30 : 0);
+
+                            ctx.save();
+                            ctx.font = `${isFirst ? '700' : '600'} 22px "Outfit", "Inter", sans-serif`;
+                            ctx.fillStyle = '#f8fafc';
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'middle';
+
+                            const displayName = fitTextEllipsis(ctx, player.name, Math.max(80, maxNameWidth));
+                            ctx.fillText(displayName, nameX, centerY + 1);
+
+                            if (isFirst) {
+                                const nameW = ctx.measureText(displayName).width;
+                                drawCrownIcon(ctx, nameX + nameW + 10, centerY - 10, 18, '#fbbf24');
+                            }
+                            ctx.restore();
+                        });
+                    }
+
+                    // 4. Pie de tarjeta: fecha discreta en la esquina inferior derecha
+                    const displayDate = getSelectedDateDisplay();
+                    if (displayDate) {
+                        ctx.save();
+                        ctx.font = '500 12px "Inter", sans-serif';
+                        ctx.fillStyle = 'rgba(203, 213, 225, 0.62)';
+                        ctx.textAlign = 'right';
+                        ctx.textBaseline = 'bottom';
+                        ctx.fillText(displayDate, W - padX, H - 22);
+                        ctx.restore();
+                    }
+                } catch (err) {
+                    console.error('Error dibujando la tarjeta:', err);
+                    showToast('Error al renderizar la tarjeta. Revisa la consola (F12).', 'error');
+                }
+            }
+
             async function renderCanvas() {
                 if (!resultCanvas || !ctx) return;
                 const version = ++state.renderVersion;
 
                 const players = state.players;
                 const gameName = state.gameName || 'Partida de BGA';
+                const gameSlug = state.gameSlug;
 
-                // Carga paralela de fondo y avatares (resuelve al instante si está en caché)
-                const [bgImg, avatarImgs] = await Promise.all([
-                    getBackgroundImage(state.gameSlug),
-                    Promise.all(players.map((p) => getAvatarImage(p.name)))
-                ]);
+                // 1. Pintado inmediato con lo que haya en caché (evita ver el lienzo vacío mientras carga)
+                const cachedBg = gameSlug ? (state.bgCache[gameSlug] || null) : null;
+                const cachedAvatars = players.map((p) => state.avatarCache[(p.name || '').trim()] || null);
+                paintCard(gameName, players, cachedBg, cachedAvatars);
 
-                // Evitar solapamientos si el usuario escribió más rápido que la carga
-                if (version !== state.renderVersion) return;
+                // 2. Cargar solo imágenes que aún no hayan sido consultadas
+                const needsBgFetch = Boolean(gameSlug) && !Object.prototype.hasOwnProperty.call(state.bgCache, gameSlug);
+                const needsAnyAvatarFetch = players.some((p) => {
+                    const key = (p.name || '').trim();
+                    return Boolean(key) && !Object.prototype.hasOwnProperty.call(state.avatarCache, key);
+                });
 
-                // Dimensiones dinámicas
-                const W = CARD_WIDTH;
-                const padX = 48;
-                const headerTop = 44;
-                const headerHeight = 104;
-                const rowHeight = 76;
-                const rowGap = 12;
-                const footerHeight = 52;
+                if (!needsBgFetch && !needsAnyAvatarFetch) return;
 
-                const listHeight = players.length > 0
-                    ? players.length * rowHeight + (players.length - 1) * rowGap
-                    : 108;
+                try {
+                    const [bgImg, avatarImgs] = await Promise.all([
+                        getBackgroundImage(gameSlug),
+                        Promise.all(players.map((p) => getAvatarImage(p.name)))
+                    ]);
 
-                const H = headerTop + headerHeight + listHeight + footerHeight;
+                    // Evitar solapamientos si el usuario escribió más rápido que la carga
+                    if (version !== state.renderVersion) return;
 
-                resultCanvas.width = W;
-                resultCanvas.height = H;
-
-                // 1. Fondo (arte del juego o vector neutro)
-                if (bgImg) {
-                    drawGameArtBackground(ctx, bgImg, W, H);
-                } else {
-                    drawNeutralVectorBackground(ctx, W, H);
-                }
-
-                // Marco interior fino estilo póster / tarjeta coleccionable
-                ctx.save();
-                drawRoundedRect(ctx, 14, 14, W - 28, H - 28, 16);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
-                ctx.lineWidth = 1;
-                ctx.stroke();
-                ctx.restore();
-
-                // 2. Cabecera: Micro-etiqueta + Título del juego + Divisor degradado
-                ctx.save();
-                ctx.font = '600 11px "Inter", sans-serif';
-                ctx.fillStyle = 'rgba(251, 191, 36, 0.9)';
-                ctx.textAlign = 'left';
-                ctx.textBaseline = 'top';
-                // Espaciado manual limpio con uppercase
-                ctx.fillText('RESULTADO DE PARTIDA', padX, headerTop);
-
-                // Título del juego con ajuste automático de tamaño
-                let titleSize = 42;
-                const maxTitleWidth = W - padX * 2;
-                ctx.font = `800 ${titleSize}px "Outfit", "Inter", sans-serif`;
-                while (ctx.measureText(gameName).width > maxTitleWidth && titleSize > 24) {
-                    titleSize -= 2;
-                    ctx.font = `800 ${titleSize}px "Outfit", "Inter", sans-serif`;
-                }
-
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
-                ctx.shadowBlur = 16;
-                ctx.shadowOffsetY = 4;
-                ctx.fillStyle = '#ffffff';
-                ctx.textBaseline = 'alphabetic';
-                ctx.fillText(gameName, padX, headerTop + 56);
-                ctx.restore();
-
-                // Línea divisoria con degradado dorado sutil
-                const dividerY = headerTop + 76;
-                const divGrad = ctx.createLinearGradient(padX, dividerY, W - padX, dividerY);
-                divGrad.addColorStop(0, 'rgba(251, 191, 36, 0.75)');
-                divGrad.addColorStop(0.35, 'rgba(255, 255, 255, 0.18)');
-                divGrad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
-                ctx.fillStyle = divGrad;
-                ctx.fillRect(padX, dividerY, W - padX * 2, 2);
-
-                // 3. Filas de jugadores
-                const listStartY = headerTop + headerHeight;
-
-                if (players.length === 0) {
-                    ctx.save();
-                    drawRoundedRect(ctx, padX, listStartY, W - padX * 2, 108, 16);
-                    ctx.fillStyle = 'rgba(24, 24, 24, 0.85)';
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
-                    ctx.lineWidth = 1;
-                    ctx.stroke();
-
-                    ctx.font = '600 16px "Outfit", "Inter", sans-serif';
-                    ctx.fillStyle = '#e2e8f0';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText('Pega el resultado de una partida para generar la tarjeta', W / 2, listStartY + 42);
-
-                    ctx.font = '400 13px "Inter", sans-serif';
-                    ctx.fillStyle = 'rgba(148, 163, 184, 0.8)';
-                    ctx.fillText('Formato: 1º - Jugador - Puntos', W / 2, listStartY + 70);
-                    ctx.restore();
-                } else {
-                    const rowW = W - padX * 2;
-
-                    players.forEach((player, idx) => {
-                        const rowY = listStartY + idx * (rowHeight + rowGap);
-                        const isFirst = player.rank === 1;
-                        const isSecond = player.rank === 2;
-                        const isThird = player.rank === 3;
-
-                        // Estilo por posición (oro, plata, bronce y neutro)
-                        let accentColor = '#94a3b8';
-                        let borderColor = 'rgba(255, 255, 255, 0.1)';
-                        let badgeBg = 'rgba(148, 163, 184, 0.14)';
-                        let scoreColor = '#f8fafc';
-
-                        if (isFirst) {
-                            accentColor = '#fbbf24';
-                            borderColor = 'rgba(251, 191, 36, 0.55)';
-                            badgeBg = 'rgba(251, 191, 36, 0.16)';
-                            scoreColor = '#fcd34d';
-                        } else if (isSecond) {
-                            accentColor = '#cbd5e1';
-                            borderColor = 'rgba(203, 213, 225, 0.4)';
-                            badgeBg = 'rgba(203, 213, 225, 0.14)';
-                            scoreColor = '#e2e8f0';
-                        } else if (isThird) {
-                            accentColor = '#e6985e';
-                            borderColor = 'rgba(230, 152, 94, 0.4)';
-                            badgeBg = 'rgba(230, 152, 94, 0.14)';
-                            scoreColor = '#f3b280';
-                        }
-
-                        // Contenedor de la fila (gris neutro muy oscuro con 15% de transparencia)
-                        ctx.save();
-                        drawRoundedRect(ctx, padX, rowY, rowW, rowHeight, 16);
-
-                        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-                        ctx.shadowBlur = 14;
-                        ctx.shadowOffsetY = 4;
-                        ctx.fillStyle = 'rgba(24, 24, 24, 0.85)';
-                        ctx.fill();
-
-                        ctx.shadowColor = 'transparent';
-                        ctx.lineWidth = isFirst ? 1.5 : 1;
-                        ctx.strokeStyle = borderColor;
-                        ctx.stroke();
-
-                        // Barra lateral de acento para el podio (1º, 2º, 3º)
-                        if (isFirst || isSecond || isThird) {
-                            ctx.save();
-                            drawRoundedRect(ctx, padX, rowY, rowW, rowHeight, 16);
-                            ctx.clip();
-                            ctx.fillStyle = accentColor;
-                            ctx.fillRect(padX, rowY, 5, rowHeight);
-                            ctx.restore();
-                        }
-                        ctx.restore();
-
-                        const centerY = rowY + rowHeight / 2;
-
-                        // A) Medalla / Posición
-                        const rankBoxX = padX + 20;
-                        const rankBoxW = 44;
-                        const rankBoxH = 34;
-                        ctx.save();
-                        drawRoundedRect(ctx, rankBoxX, centerY - rankBoxH / 2, rankBoxW, rankBoxH, 10);
-                        ctx.fillStyle = badgeBg;
-                        ctx.fill();
-
-                        ctx.font = '700 18px "Outfit", "Inter", sans-serif';
-                        ctx.fillStyle = accentColor;
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(player.rankLabel, rankBoxX + rankBoxW / 2, centerY + 1);
-                        ctx.restore();
-
-                        // B) Avatar circular (imagen de ./avatares/ o círculo de color con iniciales)
-                        const avatarR = 25;
-                        const avatarCx = padX + 106;
-                        const avatarImg = avatarImgs[idx];
-
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.arc(avatarCx, centerY, avatarR, 0, Math.PI * 2);
-                        ctx.closePath();
-
-                        if (avatarImg) {
-                            ctx.save();
-                            ctx.clip();
-                            drawImageCover(
-                                ctx,
-                                avatarImg,
-                                avatarCx - avatarR,
-                                centerY - avatarR,
-                                avatarR * 2,
-                                avatarR * 2
-                            );
-                            ctx.restore();
-                        } else {
-                            const palette = AVATAR_PALETTES[hashString(player.name) % AVATAR_PALETTES.length];
-                            const avGrad = ctx.createLinearGradient(
-                                avatarCx - avatarR,
-                                centerY - avatarR,
-                                avatarCx + avatarR,
-                                centerY + avatarR
-                            );
-                            avGrad.addColorStop(0, palette[0]);
-                            avGrad.addColorStop(1, palette[1]);
-                            ctx.fillStyle = avGrad;
-                            ctx.fill();
-
-                            ctx.font = '700 16px "Outfit", "Inter", sans-serif';
-                            ctx.fillStyle = '#ffffff';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(getInitials(player.name), avatarCx, centerY + 1);
-                        }
-
-                        // Aro exterior del avatar
-                        ctx.beginPath();
-                        ctx.arc(avatarCx, centerY, avatarR, 0, Math.PI * 2);
-                        ctx.lineWidth = isFirst ? 2.5 : 1.5;
-                        ctx.strokeStyle = isFirst ? '#fbbf24' : 'rgba(255, 255, 255, 0.28)';
-                        ctx.stroke();
-                        ctx.restore();
-
-                        // C) Puntuación (derecha) — se mide primero para saber cuánto espacio libre tiene el nick
-                        const scoreRightX = padX + rowW - 24;
-                        ctx.save();
-                        ctx.font = '600 13px "Inter", sans-serif';
-                        const ptsLabel = 'pts';
-                        const ptsW = ctx.measureText(ptsLabel).width;
-
-                        ctx.fillStyle = 'rgba(148, 163, 184, 0.72)';
-                        ctx.textAlign = 'right';
-                        ctx.textBaseline = 'alphabetic';
-                        ctx.fillText(ptsLabel, scoreRightX, centerY + 8);
-
-                        ctx.font = '800 30px "Outfit", "Inter", sans-serif';
-                        const scoreX = scoreRightX - ptsW - 6;
-                        const scoreW = ctx.measureText(player.score).width;
-                        ctx.fillStyle = scoreColor;
-                        ctx.fillText(player.score, scoreX, centerY + 10);
-                        ctx.restore();
-
-                        // D) Nombre del jugador (+ corona si es 1º)
-                        const nameX = padX + 148;
-                        const reservedRight = ptsW + scoreW + 52;
-                        const maxNameWidth = rowW - (nameX - padX) - reservedRight - (isFirst ? 30 : 0);
-
-                        ctx.save();
-                        ctx.font = `${isFirst ? '700' : '600'} 22px "Outfit", "Inter", sans-serif`;
-                        ctx.fillStyle = '#f8fafc';
-                        ctx.textAlign = 'left';
-                        ctx.textBaseline = 'middle';
-
-                        const displayName = fitTextEllipsis(ctx, player.name, Math.max(80, maxNameWidth));
-                        ctx.fillText(displayName, nameX, centerY + 1);
-
-                        if (isFirst) {
-                            const nameW = ctx.measureText(displayName).width;
-                            drawCrownIcon(ctx, nameX + nameW + 10, centerY - 10, 18, '#fbbf24');
-                        }
-                        ctx.restore();
-                    });
-                }
-
-                // 4. Pie de tarjeta: fecha discreta en la esquina inferior derecha
-                const displayDate = getSelectedDateDisplay();
-                if (displayDate) {
-                    ctx.save();
-                    ctx.font = '500 12px "Inter", sans-serif';
-                    ctx.fillStyle = 'rgba(203, 213, 225, 0.62)';
-                    ctx.textAlign = 'right';
-                    ctx.textBaseline = 'bottom';
-                    ctx.fillText(displayDate, W - padX, H - 22);
-                    ctx.restore();
+                    // 3. Re-renderizar si apareció alguna imagen nueva
+                    const bgChanged = bgImg !== cachedBg;
+                    const avatarsChanged = avatarImgs.some((img, i) => img !== cachedAvatars[i]);
+                    if (bgChanged || avatarsChanged) {
+                        paintCard(gameName, players, bgImg, avatarImgs);
+                    }
+                } catch (err) {
+                    console.error('Error cargando recursos para la tarjeta:', err);
                 }
             }
 
@@ -902,26 +942,31 @@
             // INICIALIZACIÓN SEGURA
             // =========================================================================
             function initApp() {
-                resultCanvas = document.getElementById('result-canvas');
-                ctx = resultCanvas ? resultCanvas.getContext('2d') : null;
-                rawInput = document.getElementById('raw-input');
-                dateInput = document.getElementById('date-input');
-                toastContainer = document.getElementById('toast-container');
+                try {
+                    resultCanvas = document.getElementById('result-canvas');
+                    ctx = resultCanvas ? resultCanvas.getContext('2d') : null;
+                    rawInput = document.getElementById('raw-input');
+                    dateInput = document.getElementById('date-input');
+                    toastContainer = document.getElementById('toast-container');
 
-                if (!resultCanvas || !ctx || !rawInput || !dateInput) return;
+                    if (!resultCanvas || !ctx || !rawInput || !dateInput) return;
 
-                rawInput.value = DEFAULT_INPUT;
-                state.selectedDate = getTodaySlug();
-                dateInput.value = state.selectedDate;
+                    rawInput.value = DEFAULT_INPUT;
+                    state.selectedDate = getTodaySlug();
+                    dateInput.value = state.selectedDate;
 
-                setupEventListeners();
-                handleInputChange();
+                    setupEventListeners();
+                    handleInputChange();
 
-                // Re-renderizar cuando las fuentes de Google terminen de cargar
-                if (document.fonts && document.fonts.ready) {
-                    document.fonts.ready.then(() => {
-                        renderCanvas();
-                    });
+                    // Re-renderizar cuando las fuentes de Google terminen de cargar
+                    if (document.fonts && document.fonts.ready) {
+                        document.fonts.ready
+                            .then(() => renderCanvas())
+                            .catch(() => {});
+                    }
+                } catch (err) {
+                    console.error('Error al inicializar la aplicación:', err);
+                    showToast('No se pudo inicializar la aplicación. Revisa la consola (F12).', 'error');
                 }
             }
 
