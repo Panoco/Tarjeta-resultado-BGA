@@ -515,36 +515,36 @@
                     const listHeight = players.length > 0
                         ? players.length * rowHeight + (players.length - 1) * rowGap
                         : 108;
-
-                    const H = headerTop + headerHeight + listHeight + footerHeight;
-
-                    resultCanvas.width = W;
-                    resultCanvas.height = H;
-
-                    // 1. Fondo (arte del juego o vector neutro)
-                    if (bgImg) {
-                        drawGameArtBackground(ctx, bgImg, W, H);
-                    } else {
-                        drawNeutralVectorBackground(ctx, W, H);
-                    }
-
-                    // Marco interior fino estilo póster / tarjeta coleccionable
+                    // 2. Cabecera: Micro-etiqueta con cápsula oscura + Título del juego + Divisor degradado
                     ctx.save();
-                    drawRoundedRect(ctx, 14, 14, W - 28, H - 28, 16);
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+                    const headerLabel = 'RESULTADO DE PARTIDA';
+                    ctx.font = '600 11px "Inter", sans-serif';
+                    const labelPadX = 10;
+                    const labelH = 22;
+                    const labelW = Math.ceil(ctx.measureText(headerLabel).width) + labelPadX * 2;
+                    const labelY = headerTop - 6;
+
+                    drawRoundedRect(ctx, padX, labelY, labelW, labelH, 7);
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowOffsetY = 2;
+                    ctx.fillStyle = 'rgba(24, 24, 24, 0.85)';
+                    ctx.fill();
+
+                    ctx.shadowColor = 'transparent';
                     ctx.lineWidth = 1;
+                    ctx.strokeStyle = 'rgba(251, 191, 36, 0.38)';
                     ctx.stroke();
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(headerLabel, padX + labelW / 2, labelY + labelH / 2 + 0.5);
                     ctx.restore();
 
-                    // 2. Cabecera: Micro-etiqueta + Título del juego + Divisor degradado
-                    ctx.save();
-                    ctx.font = '600 11px "Inter", sans-serif';
-                    ctx.fillStyle = 'rgba(251, 191, 36, 0.9)';
-                    ctx.textAlign = 'left';
-                    ctx.textBaseline = 'top';
-                    ctx.fillText('RESULTADO DE PARTIDA', padX, headerTop);
-
                     // Título del juego con ajuste automático de tamaño
+                    ctx.save();
+                    ctx.textAlign = 'left';
                     let titleSize = 42;
                     const maxTitleWidth = W - padX * 2;
                     ctx.font = `800 ${titleSize}px "Outfit", "Inter", sans-serif`;
@@ -741,33 +741,33 @@
                             const nameX = padX + 148;
                             const reservedRight = ptsW + scoreW + 52;
                             const maxNameWidth = rowW - (nameX - padX) - reservedRight - (isFirst ? 30 : 0);
-
-                            ctx.save();
-                            ctx.font = `${isFirst ? '700' : '600'} 22px "Outfit", "Inter", sans-serif`;
-                            ctx.fillStyle = '#f8fafc';
-                            ctx.textAlign = 'left';
-                            ctx.textBaseline = 'middle';
-
-                            const displayName = fitTextEllipsis(ctx, player.name, Math.max(80, maxNameWidth));
-                            ctx.fillText(displayName, nameX, centerY + 1);
-
-                            if (isFirst) {
-                                const nameW = ctx.measureText(displayName).width;
-                                drawCrownIcon(ctx, nameX + nameW + 10, centerY - 10, 18, '#fbbf24');
-                            }
-                            ctx.restore();
-                        });
-                    }
-
-                    // 4. Pie de tarjeta: fecha discreta en la esquina inferior derecha
+                    // 4. Pie de tarjeta: fecha en cápsula oscura en la esquina inferior derecha
                     const displayDate = getSelectedDateDisplay();
                     if (displayDate) {
                         ctx.save();
-                        ctx.font = '500 12px "Inter", sans-serif';
-                        ctx.fillStyle = 'rgba(203, 213, 225, 0.62)';
-                        ctx.textAlign = 'right';
-                        ctx.textBaseline = 'bottom';
-                        ctx.fillText(displayDate, W - padX, H - 22);
+                        ctx.font = '600 11px "Inter", sans-serif';
+                        const datePadX = 10;
+                        const dateH = 22;
+                        const dateW = Math.ceil(ctx.measureText(displayDate).width) + datePadX * 2;
+                        const dateX = W - padX - dateW;
+                        const dateY = H - 44;
+
+                        drawRoundedRect(ctx, dateX, dateY, dateW, dateH, 7);
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                        ctx.shadowBlur = 10;
+                        ctx.shadowOffsetY = 2;
+                        ctx.fillStyle = 'rgba(24, 24, 24, 0.85)';
+                        ctx.fill();
+
+                        ctx.shadowColor = 'transparent';
+                        ctx.lineWidth = 1;
+                        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#f1f5f9';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(displayDate, dateX + dateW / 2, dateY + dateH / 2 + 0.5);
                         ctx.restore();
                     }
                 } catch (err) {
