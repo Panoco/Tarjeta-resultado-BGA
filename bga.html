@@ -515,6 +515,28 @@
                     const listHeight = players.length > 0
                         ? players.length * rowHeight + (players.length - 1) * rowGap
                         : 108;
+                    const H = headerTop + headerHeight + listHeight + footerHeight;
+
+                    // Establecer tamaño real del lienzo (800px fijo x alto adaptativo)
+                    resultCanvas.width = W;
+                    resultCanvas.height = H;
+                    ctx.clearRect(0, 0, W, H);
+
+                    // 1. Fondo (arte del juego desde ./fondos/ o vector neutro de respaldo)
+                    if (bgImg) {
+                        drawGameArtBackground(ctx, bgImg, W, H);
+                    } else {
+                        drawNeutralVectorBackground(ctx, W, H);
+                    }
+
+                    // Marco interior sutil para definir el borde de la tarjeta
+                    ctx.save();
+                    drawRoundedRect(ctx, 14, 14, W - 28, H - 28, 16);
+                    ctx.lineWidth = 1;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                    ctx.stroke();
+                    ctx.restore();
+
                     // 2. Cabecera: Micro-etiqueta con cápsula oscura + Título del juego + Divisor degradado
                     ctx.save();
                     const headerLabel = 'RESULTADO DE PARTIDA';
@@ -741,6 +763,24 @@
                             const nameX = padX + 148;
                             const reservedRight = ptsW + scoreW + 52;
                             const maxNameWidth = rowW - (nameX - padX) - reservedRight - (isFirst ? 30 : 0);
+
+                            ctx.save();
+                            ctx.font = `${isFirst ? '700' : '600'} 22px "Outfit", "Inter", sans-serif`;
+                            const displayName = fitTextEllipsis(ctx, player.name, Math.max(40, maxNameWidth));
+                            const nameWidth = ctx.measureText(displayName).width;
+
+                            ctx.fillStyle = isFirst ? '#ffffff' : '#f1f5f9';
+                            ctx.textAlign = 'left';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(displayName, nameX, centerY + 1);
+
+                            if (isFirst) {
+                                drawCrownIcon(ctx, nameX + nameWidth + 10, centerY - 11, 20, '#fbbf24');
+                            }
+                            ctx.restore();
+                        });
+                    }
+
                     // 4. Pie de tarjeta: fecha en cápsula oscura en la esquina inferior derecha
                     const displayDate = getSelectedDateDisplay();
                     if (displayDate) {
