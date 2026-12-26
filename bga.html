@@ -478,35 +478,12 @@
             }
 
             /**
-             * Dibuja la imagen del juego con un velo cinematográfico que preserva la legibilidad
-             * incluso con portadas muy brillantes o coloridas.
+             * Dibuja la imagen del juego tal cual, sin velo ni viñeta de oscurecimiento.
              */
             function drawGameArtBackground(context, img, W, H) {
                 context.save();
                 drawImageCover(context, img, 0, 0, W, H);
                 context.restore();
-
-                // Velo vertical: deja respirar un poco más el arte arriba y asegura contraste sólido abajo
-                const verticalScrim = context.createLinearGradient(0, 0, 0, H);
-                verticalScrim.addColorStop(0, 'rgba(9, 13, 22, 0.52)');
-                verticalScrim.addColorStop(0.32, 'rgba(9, 13, 22, 0.68)');
-                verticalScrim.addColorStop(1, 'rgba(9, 13, 22, 0.86)');
-                context.fillStyle = verticalScrim;
-                context.fillRect(0, 0, W, H);
-
-                // Viñeta radial suave en los bordes
-                const vignette = context.createRadialGradient(
-                    W * 0.5,
-                    H * 0.42,
-                    W * 0.15,
-                    W * 0.5,
-                    H * 0.5,
-                    Math.max(W, H) * 0.72
-                );
-                vignette.addColorStop(0, 'rgba(9, 13, 22, 0)');
-                vignette.addColorStop(1, 'rgba(5, 8, 15, 0.55)');
-                context.fillStyle = vignette;
-                context.fillRect(0, 0, W, H);
             }
 
             /**
