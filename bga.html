@@ -149,6 +149,56 @@
     <!-- Contenedor de notificaciones flotantes (sin alert) -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+    <!-- Aviso si JavaScript está desactivado o bloqueado -->
+    <noscript>
+        <div class="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[calc(100%-2rem)] rounded-xl border border-amber-500/50 bg-amber-950/95 text-amber-100 px-4 py-3 text-xs font-medium shadow-2xl">
+            Esta aplicación necesita JavaScript activo para generar la tarjeta.
+        </div>
+    </noscript>
+
+    <!-- Banner de diagnóstico (permanece oculto si todo arranca bien) -->
+    <div
+        id="diag-banner"
+        role="alert"
+        class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-xl w-[calc(100%-2rem)] rounded-xl border border-rose-500/50 bg-rose-950/95 text-rose-100 px-4 py-3 text-xs leading-relaxed shadow-2xl backdrop-blur-md"
+    ></div>
+
+    <!-- Monitor aislado para detectar errores de sintaxis o arranque en el script principal -->
+    <script>
+        (function () {
+            function showDiag(message) {
+                var box = document.getElementById('diag-banner');
+                if (!box) return;
+                box.classList.remove('hidden');
+                box.textContent = message;
+            }
+
+            // Captura errores JS (incluido SyntaxError del script principal) sin dispararse por 404 de imágenes
+            window.addEventListener('error', function (event) {
+                if (!event || !event.message || event.message === 'Script error.') return;
+                var lineInfo = event.lineno ? ' (línea ' + event.lineno + ')' : '';
+                showDiag('Error de JavaScript' + lineInfo + ': ' + event.message);
+            });
+
+            window.addEventListener('unhandledrejection', function (event) {
+                var reason = event && event.reason ? String(event.reason) : 'desconocido';
+                showDiag('Error inesperado: ' + reason);
+            });
+
+            // Comprobación tras cargar la página por si el script principal no llegó a ejecutarse
+            window.addEventListener('load', function () {
+                setTimeout(function () {
+                    if (!window.__BGA_APP_READY__) {
+                        var box = document.getElementById('diag-banner');
+                        if (box && box.classList.contains('hidden')) {
+                            showDiag('El generador no se inició. Comprueba que subiste el index.html completo, recarga con Ctrl+F5 o abre la consola (F12).');
+                        }
+                    }
+                }, 150);
+            });
+        })();
+    </script>
+
     <script>
         (() => {
             'use strict';
@@ -381,6 +431,7 @@
             }
 
             function drawImageCover(context, img, x, y, w, h) {
+                if (!img || !img.naturalWidth || !img.naturalHeight) return;
                 const imgRatio = img.naturalWidth / img.naturalHeight;
                 const boxRatio = w / h;
                 let drawW = w;
@@ -956,7 +1007,7 @@
             }
 
             // =========================================================================
-            // INICIALIZACIÓN SEGURA
+            // INICIALIZACIÓN
             // =========================================================================
             function initApp() {
                 try {
@@ -966,7 +1017,14 @@
                     dateInput = document.getElementById('date-input');
                     toastContainer = document.getElementById('toast-container');
 
-                    if (!resultCanvas || !ctx || !rawInput || !dateInput) return;
+                    if (!resultCanvas || !ctx || !rawInput || !dateInput) {
+                        const diagBox = document.getElementById('diag-banner');
+                        if (diagBox) {
+                            diagBox.classList.remove('hidden');
+                            diagBox.textContent = 'Faltan elementos HTML necesarios (canvas o campos de entrada) para iniciar la vista previa.';
+                        }
+                        return;
+                    }
 
                     rawInput.value = DEFAULT_INPUT;
                     state.selectedDate = getTodaySlug();
@@ -974,6 +1032,7 @@
 
                     setupEventListeners();
                     handleInputChange();
+                    window.__BGA_APP_READY__ = true;
 
                     // Re-renderizar cuando las fuentes de Google terminen de cargar
                     if (document.fonts && document.fonts.ready) {
@@ -983,6 +1042,11 @@
                     }
                 } catch (err) {
                     console.error('Error al inicializar la aplicación:', err);
+                    const diagBox = document.getElementById('diag-banner');
+                    if (diagBox) {
+                        diagBox.classList.remove('hidden');
+                        diagBox.textContent = 'Error al iniciar la aplicación: ' + (err && err.message ? err.message : String(err));
+                    }
                     showToast('No se pudo inicializar la aplicación. Revisa la consola (F12).', 'error');
                 }
             }
